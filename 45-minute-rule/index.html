@@ -400,116 +400,88 @@ a.pub-vis:hover{border-color:var(--ink)}
 .foot .foot-link:hover{color:var(--red)}
 .foot .foot-sep{color:var(--hair)}
 
-/* Standalone essay pages (e.g. /45-minute-rule/), layered on swiss.css */
-.essay{padding-top:clamp(40px,6vw,88px);padding-bottom:clamp(56px,7vw,110px)}
-.essay-head{border-bottom:3px solid var(--ink);padding-bottom:clamp(24px,3vw,40px);margin-bottom:clamp(28px,3.5vw,56px)}
-.e-kicker{grid-column:1/13;margin:0 0 16px}
-.e-title{grid-column:1/13;font-size:clamp(46px,9.4vw,150px);line-height:.9;font-weight:700;letter-spacing:-.055em;margin:0}
-.e-title i{display:inline-block;width:.16em;height:.16em;background:var(--red);margin-left:.04em;vertical-align:baseline}
-.e-by{grid-column:1/13;margin:20px 0 0;font-size:15px;color:var(--ink-2)}
-.e-by b{color:var(--ink)}
-.essay-body{align-items:start}
-.e-toc{grid-column:1/4;position:sticky;top:24px;font-size:13px;line-height:1.35}
-.e-toc ol{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--ink)}
-.e-toc a{display:block;padding:7px 0;border-bottom:1px solid var(--hair);color:var(--ink);text-decoration:none}
-.e-toc a:hover{color:var(--red)}
-.e-toc .sub a{padding-left:18px;color:var(--ink-2)}
-.e-toc .sub a:hover{color:var(--red)}
-.e-text{grid-column:4/11;font-size:clamp(18px,1.32vw,20px);line-height:1.56;letter-spacing:-.004em;max-width:36em}
-.e-text p{margin:0 0 1.05em}
+/* Standalone text pages (e.g. /45-minute-rule/): plain FAQ-style column, layered on swiss.css */
+.essay{padding-top:clamp(36px,5vw,72px);padding-bottom:clamp(56px,7vw,96px)}
+.e-text{max-width:720px;font-size:18px;line-height:1.6;color:var(--ink)}
+.e-text h1{font-size:clamp(32px,4vw,46px);line-height:1.08;letter-spacing:-.025em;font-weight:700;margin:0 0 1em}
+.e-text h2{font-size:clamp(24px,2.2vw,30px);line-height:1.2;letter-spacing:-.015em;font-weight:700;margin:2em 0 .6em}
+.e-text h3{font-size:20px;line-height:1.3;letter-spacing:-.008em;font-weight:700;margin:1.7em 0 .5em}
+.e-text p{margin:0 0 1em}
 .e-text strong{font-weight:700}
-.e-text .tldr{font-size:clamp(20px,1.6vw,24px);line-height:1.42;letter-spacing:-.012em;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:20px 0 22px;margin:0 0 1.4em}
-.e-text .tldr strong{color:var(--red)}
-.e-text .pull{font-size:clamp(21px,1.85vw,27px);line-height:1.28;letter-spacing:-.018em;margin:1.25em 0 1.35em;padding-left:18px;border-left:4px solid var(--red)}
-.e-text h2{font-size:clamp(30px,3vw,46px);line-height:1.02;letter-spacing:-.035em;font-weight:700;margin:1.55em 0 .7em;padding-top:14px;border-top:3px solid var(--ink);scroll-margin-top:24px}
-.e-text h3{display:grid;grid-template-columns:2.1em minmax(0,1fr);align-items:baseline;font-size:clamp(21px,1.72vw,26px);line-height:1.16;letter-spacing:-.02em;font-weight:700;margin:1.7em 0 .65em;padding-top:12px;border-top:1px solid var(--ink);scroll-margin-top:24px}
-.e-text h2 + h3{margin-top:.9em}
-.e-text h3 .hn{color:var(--red);font-variant-numeric:tabular-nums}
-.e-text hr{border:0;border-top:1px solid var(--ink);margin:2.2em 0}
-.e-text ul{list-style:none;padding:0;margin:0 0 1.2em;border-top:1px solid var(--hair)}
-.e-text li{position:relative;padding:12px 0 12px 30px;border-bottom:1px solid var(--hair)}
-.e-text li::before{content:"";position:absolute;left:0;top:calc(12px + .74em);width:14px;height:2px;background:var(--red)}
-.e-text .sig{font-weight:700;margin-top:1.7em}
-.e-text .sig::before{content:"";display:block;width:48px;height:3px;background:var(--ink);margin-bottom:12px}
-.e-text .back{display:inline-block;margin-top:1.4em;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:1px solid currentColor}
-.e-text .back:hover{color:var(--red)}
-@media (max-width:1100px){.e-toc{display:none}.e-text{grid-column:1/12}}
-@media (max-width:640px){.e-text{grid-column:1/13}.e-text h3{grid-template-columns:1.9em minmax(0,1fr)}}
-@media print{.top,.foot,.e-toc{display:none}.e-text{grid-column:1/13;max-width:none}.essay{padding:0}}
-.e-text .tldr{border-top:0;padding-top:2px}
-.e-text .tldr + hr{display:none}
+.e-text hr{border:0;border-top:1px solid var(--hair);margin:2em 0}
+.e-text ul{margin:0 0 1em;padding-left:1.3em}
+.e-text li{margin:.35em 0}
+@media (max-width:640px){.e-text{font-size:17px}}
+@media print{.top,.foot{display:none}.essay{padding:0}}
 
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The 45-Minute Rule", "url": "https://shervinghasemlou.com/45-minute-rule/", "mainEntityOfPage": "https://shervinghasemlou.com/45-minute-rule/", "author": {"@type": "Person", "name": "Shervin Ghasemlou", "url": "https://shervinghasemlou.com/"}}</script>
 </head>
 <body class="t-swiss t-essay"><a class="skip" href="#essay-text">Skip to text</a>
-<header class="top wrap"><div class="g12"><a class="brand" href="../">Shervin Ghasemlou</a><nav class="nav" aria-label="Site"><a class="nav-key" href="../">Home</a><a class="nav-key" href="../#publications">Publications</a><a class="nav-key" href="../#contact">Contact</a></nav></div></header>
+<header class="top wrap"><div class="g12"><a class="brand" href="../">Shervin Ghasemlou</a><nav class="nav" aria-label="Site"><a class="nav-key" href="../">Home</a></nav></div></header>
 <main id="main" class="essay wrap">
-  <div class="g12 essay-head">
-    <p class="lab e-kicker">Essay</p>
-    <h1 class="e-title">The 45-Minute Rule<i aria-hidden="true"></i></h1>
-    <p class="e-by">By <b>Shervin Ghasemlou</b></p>
-  </div>
-  <div class="g12 essay-body">
-    <aside class="e-toc" aria-label="Contents"><p class="lab">Contents</p><ol><li class="top"><a href="#why">Why?</a></li><li class="sub"><a href="#1-established-competence-should-count-for-something">1. Established competence should count for something.</a></li><li class="sub"><a href="#2-i-have-been-on-the-other-side-of-the-table">2. I have been on the other side of the table.</a></li><li class="sub"><a href="#3-i-am-not-interested-in-competing-with-dishonesty">3. I am not interested in competing with dishonesty.</a></li><li class="sub"><a href="#4-your-institutional-risk-is-not-my-personal-obligation">4. Your institutional risk is not my personal obligation.</a></li><li class="sub"><a href="#5-seniority-should-change-what-you-evaluate">5. Seniority should change what you evaluate.</a></li><li class="sub"><a href="#6-my-time-has-value">6. My time has value.</a></li><li class="top"><a href="#how-it-works">How it works</a></li><li class="top"><a href="#a-matter-of-mutual-choice">A matter of mutual choice</a></li><li class="top"><a href="#a-note-to-fellow-researchers-and-professionals">A note to fellow researchers and professionals</a></li></ol></aside>
-    <article class="e-text" id="essay-text">
-<p class="tldr"><strong>TL;DR:</strong> If you approach me about an employment opportunity, you have a single 45-minute interview to determine whether you want to hire me. I consider my academic and professional record sufficient evidence of foundational technical competence. I refuse to repeatedly prove basic qualifications, compete against candidates who game the interview process, or subsidize inefficient hiring practices with my time. If I apply for a position myself, that is a different story.</p>
+  <article class="e-text" id="essay-text">
+<h1>The 45-Minute Rule</h1>
+<p><strong>TL;DR:</strong> If you approach me about an employment opportunity, you have a single 45-minute interview to determine whether you want to hire me. I consider my academic and professional record sufficient evidence of foundational technical competence. I refuse to repeatedly prove basic qualifications, compete against candidates who game the interview process, or subsidize inefficient hiring practices with my time. If I apply for a position myself, that is a different story.</p>
 <hr>
 <p>If your organization approaches me about an employment opportunity, I am willing to dedicate a maximum of 45 minutes, in a single interview, to your hiring process.</p>
-<p class="pull"><strong>If my CV, research record, professional contributions, and 45 minutes of substantive conversation are insufficient for you to extend an offer, please do not contact me.</strong></p>
+<p><strong>If my CV, research record, professional contributions, and 45 minutes of substantive conversation are insufficient for you to extend an offer, please do not contact me.</strong></p>
 <h2 id="why">Why?</h2>
-<h3 id="1-established-competence-should-count-for-something"><span class="hn">1.</span><span>Established competence should count for something.</span></h3>
+<h3 id="1-established-competence-should-count-for-something">1. Established competence should count for something.</h3>
 <p>If you are interviewing someone for a Senior Staff or Principal AI Scientist position and your primary concern is whether they can solve a LeetCode problem or implement a basic machine learning algorithm, I fundamentally question your understanding of the position you are hiring for.</p>
 <p>How exactly does someone earn a Ph.D. in Computer Science, spend years in technically demanding research positions, train frontier-scale models, publish scientific papers, and ship sophisticated AI systems to millions of users without possessing foundational technical competence?</p>
 <p>An established professional record is not proof of competence in every conceivable area, but it is substantial evidence of competence. Disregarding years of demonstrated ability in favor of a brief coding exercise is, in my view, poor scientific judgment.</p>
-<p class="pull"><strong>At this level, you should be evaluating the ceiling of someone&#x27;s capabilities, not repeatedly verifying the floor.</strong></p>
-<h3 id="2-i-have-been-on-the-other-side-of-the-table"><span class="hn">2.</span><span>I have been on the other side of the table.</span></h3>
+<p><strong>At this level, you should be evaluating the ceiling of someone&#x27;s capabilities, not repeatedly verifying the floor.</strong></p>
+<h3 id="2-i-have-been-on-the-other-side-of-the-table">2. I have been on the other side of the table.</h3>
 <p>I have personally interviewed more than 120 candidates and made or contributed to numerous hiring decisions. In my experience, I could often form a remarkably confident assessment of a candidate&#x27;s suitability within the first five to ten minutes of a substantive technical conversation.</p>
 <p>That initial judgment was not infallible, but the remainder of the interview was frequently more about validating an assessment than discovering something fundamentally new.</p>
 <p>The depth of someone&#x27;s understanding, the way they frame problems, the quality of their questions, their intellectual independence, and their ability to reason through unfamiliar territory can become apparent remarkably quickly.</p>
 <p>I have found that a natural, technically substantive conversation often reveals more about a candidate than a carefully rehearsed solution to a standardized problem.</p>
-<p class="pull"><strong>A skilled interviewer should know how to extract meaningful information, not merely how to administer an assessment.</strong></p>
-<h3 id="3-i-am-not-interested-in-competing-with-dishonesty"><span class="hn">3.</span><span>I am not interested in competing with dishonesty.</span></h3>
+<p><strong>A skilled interviewer should know how to extract meaningful information, not merely how to administer an assessment.</strong></p>
+<h3 id="3-i-am-not-interested-in-competing-with-dishonesty">3. I am not interested in competing with dishonesty.</h3>
 <p>With the proliferation of AI-powered interview assistance, leaked question banks, and increasingly sophisticated cheating mechanisms, conventional technical interviews are becoming questionable instruments of evaluation.</p>
 <p>Someone who approaches an interview honestly may find themselves competing against someone who has rehearsed the exact questions or is receiving assistance in real time.</p>
 <p>When an evaluation process increasingly rewards preparation for the evaluation itself, or the ability to circumvent it, rather than the underlying competence it claims to measure, its legitimacy deserves scrutiny.</p>
-<p class="pull"><strong>I have no interest in participating in an arms race in which dishonesty can become a competitive advantage.</strong></p>
-<h3 id="4-your-institutional-risk-is-not-my-personal-obligation"><span class="hn">4.</span><span>Your institutional risk is not my personal obligation.</span></h3>
+<p><strong>I have no interest in participating in an arms race in which dishonesty can become a competitive advantage.</strong></p>
+<h3 id="4-your-institutional-risk-is-not-my-personal-obligation">4. Your institutional risk is not my personal obligation.</h3>
 <p>I understand why organizations design hiring processes to minimize false positives. A bad hire can be expensive, and no hiring manager wants to be responsible for one.</p>
 <p>However, organizations often address this problem by transferring the cost of their uncertainty to candidates. More rounds, more assessments, more interviewers, and more hours of unpaid preparation.</p>
 <p>The organization reduces its perceived risk at the expense of the candidate&#x27;s time.</p>
-<p class="pull"><strong>I see no reason to subsidize your hiring process&#x27;s inability to distinguish qualified candidates from unqualified ones.</strong></p>
+<p><strong>I see no reason to subsidize your hiring process&#x27;s inability to distinguish qualified candidates from unqualified ones.</strong></p>
 <p>Moreover, a process designed primarily to avoid false positives may systematically produce false negatives. The most capable candidates are not necessarily those most willing to endure the process.</p>
 <p>A sufficiently burdensome hiring process may ultimately select for willingness to be interviewed rather than suitability for the position.</p>
 <p>There is also a selection bias that organizations rarely acknowledge: exceptionally capable professionals with fulfilling careers and attractive alternatives may simply decline to participate. Their absence from your candidate pool will never appear in your hiring metrics.</p>
-<h3 id="5-seniority-should-change-what-you-evaluate"><span class="hn">5.</span><span>Seniority should change what you evaluate.</span></h3>
+<h3 id="5-seniority-should-change-what-you-evaluate">5. Seniority should change what you evaluate.</h3>
 <p>At the Senior Staff and Principal levels, the questions worth asking are fundamentally different:</p>
 <ul><li>Can this person identify consequential problems that others have overlooked?</li><li>Can they challenge established assumptions and formulate fundamentally better approaches?</li><li>Can they exercise sound scientific judgment under uncertainty?</li><li>Can they establish a research direction rather than merely execute one?</li><li>Can their contributions meaningfully alter the trajectory of an organization?</li></ul>
 <p>These are the capabilities I would expect a competent hiring panel to investigate.</p>
 <p>If your evaluation of a Principal AI Scientist is substantially the same as your evaluation of a recent graduate, perhaps it is your evaluation methodology, rather than the candidate&#x27;s qualifications, that deserves examination.</p>
-<h3 id="6-my-time-has-value"><span class="hn">6.</span><span>My time has value.</span></h3>
+<h3 id="6-humility-is-not-weakness">6. Humility is not weakness.</h3>
+<p>Many of the finest researchers are remarkably humble. They question their own knowledge, understate their achievements, and rarely insist on their own exceptionalism. Companies have become far too comfortable taking advantage of this humility, treating accomplished researchers as interchangeable applicants who must repeatedly prove their worth.</p>
+<p><strong>At this level, talent is often scarcer than the positions companies are trying to fill.</strong> I am sufficiently aware of my own capabilities to recognize which side of that equation I stand on.</p>
+<p>I can be humble about what I know without being naive about what I am worth.</p>
+<p><strong>Do not mistake intellectual humility for a lack of professional leverage.</strong></p>
+<h3 id="7-my-time-has-value">7. My time has value.</h3>
 <p>I would rather spend ten hours investigating a difficult research question, developing an original idea, or being with my family than spend those hours repeatedly demonstrating that I deserve to do work I have already been doing for years.</p>
 <p>Time is a finite and nonrenewable resource. I choose to allocate mine deliberately.</p>
 <h2 id="how-it-works">How it works</h2>
 <p>The entire 45 minutes are yours to allocate as you see fit. You may evaluate my technical depth, mathematical reasoning, scientific judgment, research capabilities, leadership, past contributions, or future ideas.</p>
 <p>You are welcome to invite as many decision-makers as you wish to that conversation.</p>
-<p class="pull"><strong>There will be no preliminary screening calls, take-home assignments, additional interview rounds, or follow-up assessments.</strong></p>
+<p><strong>There will be no preliminary screening calls, take-home assignments, additional interview rounds, or follow-up assessments.</strong></p>
 <p>You are welcome to make an offer or decide against it.</p>
 <h2 id="a-matter-of-mutual-choice">A matter of mutual choice</h2>
 <p>I recognize that this policy will make me incompatible with the hiring practices of many organizations. I am entirely comfortable with that consequence.</p>
 <p>I am not asking anyone to change their hiring process, nor do I believe any organization owes me an offer.</p>
 <p>But neither do I owe any organization hours of my life simply because it has expressed an interest in hiring me.</p>
 <p>Organizations are selective about whom they hire. I am equally entitled to be selective about how I am hired.</p>
-<p class="pull"><strong>I have spent my career developing and demonstrating my competence. I have no intention of spending the remainder of it auditioning for its existence.</strong></p>
-<p class="sig">Shervin Ghasemlou</p>
+<p><strong>I have spent my career developing and demonstrating my competence. I have no intention of spending the remainder of it auditioning for its existence.</strong></p>
+<p>Shervin Ghasemlou</p>
 <hr>
 <h2 id="a-note-to-fellow-researchers-and-professionals">A note to fellow researchers and professionals</h2>
 <p>If this resonates with you, feel free to share, link to, reproduce, or adapt this page for your own website. No attribution or permission is necessary.</p>
 <p>The current hiring culture persists partly because we collectively accept its terms as inevitable. They are not.</p>
-<p class="pull"><strong>Companies have hiring policies. There is no reason professionals cannot have their own.</strong></p>
-<a class="back" href="../">Back to Shervin Ghasemlou</a>
-    </article>
-  </div>
+<p><strong>Companies have hiring policies. There is no reason professionals cannot have their own.</strong></p>
+  </article>
 </main>
 <footer class="foot wrap"><div class="g12"><span class="f1">Shervin Ghasemlou</span><span class="f2"><a href="mailto:shervinghasemlou@gmail.com">shervinghasemlou@gmail.com</a></span><span class="f3"><a class="foot-link" href="../">Home</a></span></div></footer>
 </body></html>
