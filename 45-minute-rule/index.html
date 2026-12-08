@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 45-Minute Rule | Shervin Ghasemlou</title>
+<meta name="description" content="If you approach me about an employment opportunity, you have a single 45-minute interview to determine whether you want to hire me. I consider my academic and professional record sufficient evidence of foundational technical competence. I refuse to repeatedly prove basic qualifications, compete...">
+<meta name="author" content="Shervin Ghasemlou">
+<link rel="canonical" href="https://shervinghasemlou.com/45-minute-rule/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The 45-Minute Rule">
+<meta property="og:description" content="If you approach me about an employment opportunity, you have a single 45-minute interview to determine whether you want to hire me. I consider my academic and professional record sufficient evidence of foundational technical competence. I refuse to repeatedly prove basic qualifications, compete...">
+<meta property="og:url" content="https://shervinghasemlou.com/45-minute-rule/">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<style>
+/* Swiss theme: strict 12-column grid, Helvetica, one red accent. */
+:root{
+  --paper:#ffffff; --ink:#0a0a0a; --ink-2:#5b5b5b; --hair:#d9d9d9; --red:#e30613;
+  --m:clamp(20px,3.334vw,48px);
+  --g:clamp(14px,1.667vw,24px);
+  --max:1504px;
+  --sans:"Helvetica Neue",Helvetica,Arial,"Nimbus Sans","Liberation Sans",sans-serif;
+  --name:min(16vw,256px);
+  --scope-trace:#e30613; --scope-grid:#ececec; --scope-axis:#c4c4c4; --scope-spot:#0a0a0a; --scope-glow:0;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.45 var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-kerning:normal;overflow-x:hidden}
+h1,h2,h3,p,ol,ul,dl,dd,figure,blockquote{margin:0;padding:0}
+h3{text-wrap:balance}
+p,dd,li{text-wrap:pretty}
+ol,ul{list-style:none}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+::selection{background:var(--red);color:#fff}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.nw{white-space:nowrap}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:var(--m);top:-60px;background:var(--ink);color:#fff;padding:10px 14px;font-weight:700;z-index:50}
+.skip:focus{top:10px}
+
+.wrap{width:100%;max-width:calc(var(--max) + 2*var(--m));margin:0 auto;padding-left:var(--m);padding-right:var(--m)}
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g)}
+
+/* ---------------------------------------------------------------- header */
+.top .g12{align-items:baseline;padding-top:22px;padding-bottom:16px;border-bottom:1px solid var(--ink)}
+.brand{grid-column:1/4;font-weight:700;font-size:15px;letter-spacing:-.01em}
+.nav{grid-column:4/13;display:flex;flex-wrap:wrap;column-gap:22px;row-gap:6px}
+.nav a{font-size:14px;display:inline-flex;gap:7px;align-items:baseline;transition:color .15s}
+.nav a span{font-size:11px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
+.nav a:hover,.nav a.is-active{color:var(--red)}
+
+/* ---------------------------------------------------------------- hero */
+.hero{padding-top:40px;grid-template-rows:auto auto auto auto;align-items:start}
+.meta{border-top:1px solid var(--ink);padding-top:10px}
+.lab{font-size:12px;line-height:1.3;font-weight:700;color:var(--ink-2);letter-spacing:.01em}
+.m-role{grid-column:1/4;grid-row:1}
+.m-areas{grid-column:4/7;grid-row:1}
+.m-areas .lab,.m-role .lab{margin-bottom:10px}
+.role{font-weight:700;font-size:clamp(19px,1.67vw,24px);line-height:1.12;letter-spacing:-.02em}
+.role span{color:var(--ink-2);font-weight:400}
+.areas{counter-reset:a;font-size:15px;line-height:1.38}
+.areas li{display:flex;gap:12px}
+.areas li::before{counter-increment:a;content:counter(a,decimal-leading-zero);font-size:11px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;padding-top:2px;min-width:16px}
+.portrait{grid-column:10/13;grid-row:1/3;align-self:start;position:relative;aspect-ratio:1/1;width:100%;max-width:380px;background:#e9e9e9;overflow:hidden}
+.portrait img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.08) brightness(1.02);transition:filter .6s ease}
+.portrait:hover img,.portrait:focus-within img{filter:none}
+.name{display:contents}
+.n1,.n2{display:block;font-weight:700;font-size:var(--name);line-height:.8;letter-spacing:-.055em;margin-left:-.055em;white-space:nowrap}
+.n1{grid-column:1/10;grid-row:2;align-self:end;margin-bottom:-.022em}
+.n2{grid-column:1/13;grid-row:3;padding-top:.06em}
+.n2 i,.mail i{display:inline-block;width:.16em;height:.16em;background:var(--red);margin-left:.05em;vertical-align:baseline}
+.lede{grid-column:1/7;grid-row:4;margin-top:clamp(26px,3vw,44px);font-size:clamp(21px,2.05vw,30px);line-height:1.2;letter-spacing:-.018em;max-width:22em}
+.links{grid-column:10/13;grid-row:4;margin-top:clamp(26px,3vw,44px)}
+.links li + li{margin-top:-1px}
+.btn{display:flex;align-items:center;justify-content:space-between;height:50px;padding:0 16px;border:1px solid var(--ink);font-weight:700;font-size:15px;letter-spacing:-.005em;transition:background .15s,color .15s,border-color .15s}
+.btn span{font-weight:400;font-size:17px;transition:transform .2s}
+.btn.solid{background:var(--ink);color:#fff}
+.btn:hover{background:var(--red);border-color:var(--red);color:#fff;position:relative;z-index:1}
+.btn:hover span{transform:translate(2px,-2px)}
+.redsq{display:none;grid-column:10/13;grid-row:1;align-self:end;aspect-ratio:1/1;width:100%;background:var(--red)}
+.hero--noportrait .redsq{display:block;grid-row:1/3;max-width:380px}
+
+/* ---------------------------------------------------------------- section scaffolding */
+.sec{padding-top:clamp(64px,6.2vw,104px)}
+.sec-head{border-top:3px solid var(--ink);padding-top:14px;align-items:baseline}
+.sec-head h2{grid-column:1/4;font-size:15px;font-weight:700;letter-spacing:-.01em;display:flex;gap:10px;align-items:baseline}
+.sec-no{font-size:11px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
+.sec-head p{grid-column:4/13;font-size:15px;color:var(--ink-2)}
+.sec-body{margin-top:38px}
+
+/* ---------------------------------------------------------------- highlights rows */
+.row{padding:28px 0 34px;border-bottom:1px solid var(--ink)}
+.row:last-child{border-bottom:0}
+.sec-head + .row{margin-top:38px;border-top:1px solid var(--ink)}
+.lbl{grid-column:1/4;display:flex;flex-direction:column;gap:2px}
+.no{font-size:clamp(34px,3.6vw,52px);line-height:.9;font-weight:700;letter-spacing:-.05em;color:var(--red);font-variant-numeric:tabular-nums;margin-bottom:12px;margin-left:-.04em}
+.kind{font-size:15px;font-weight:700}
+.venue{font-size:15px;color:var(--ink-2)}
+.body{grid-column:4/9}
+.row h3{font-size:clamp(24px,2.3vw,34px);line-height:1.08;letter-spacing:-.03em;font-weight:700}
+.row h3 a{transition:color .15s}
+.row h3 a:hover{color:var(--red)}
+.claim{font-size:clamp(17px,1.35vw,19px);line-height:1.38;margin-top:14px;max-width:32em}
+.facts{font-size:13px;color:var(--ink-2);margin-top:14px;font-variant-numeric:tabular-nums;letter-spacing:.005em}
+.more{display:inline-flex;gap:8px;margin-top:20px;font-size:15px;font-weight:700;border-bottom:1px solid var(--ink);padding-bottom:2px;transition:color .15s,border-color .15s}
+.more:hover{color:var(--red);border-color:var(--red)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 9px;border:1px solid var(--ink);font-size:12px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.tag.red{background:var(--red);border-color:var(--red);color:#fff}
+.tag.sm{height:22px;padding:0 7px;font-size:11px}
+.org{font-size:15px;color:var(--ink-2);margin-top:6px}
+.org b{color:var(--ink);font-weight:700}
+
+/* bar chart: one series, three bars */
+.chart{grid-column:9/13;align-self:start;padding-top:4px}
+.chart .ttl{font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:14px}
+.plot{position:relative;display:grid;grid-template-columns:76px 1fr;row-gap:12px;padding-right:48px}
+.bar{display:contents}
+.bar .bl{font-size:13px;line-height:24px;font-weight:700}
+.track{position:relative;height:24px;outline:none;cursor:default}
+.track::before{content:"";position:absolute;inset:-6px 0}
+.fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--v) / 16 * 100%);background:var(--ink);transition:background .15s}
+.val{position:absolute;top:0;line-height:24px;left:calc(var(--v) / 16 * 100% + 8px);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.track:hover .fill,.track:focus-visible .fill{background:var(--red)}
+.tip{position:absolute;bottom:calc(100% + 8px);left:calc(var(--v) / 16 * 100%);transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12px;line-height:1;padding:7px 9px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:2}
+.tip b{font-weight:700}
+.track:hover .tip,.track:focus-visible .tip{opacity:1}
+.grid-l{position:absolute;left:76px;right:48px;top:-6px;bottom:-6px;pointer-events:none}
+.grid-l span{position:absolute;top:0;bottom:0;width:1px;background:var(--hair)}
+.grid-l span:first-child{background:var(--ink)}
+.axis{position:relative;margin-left:76px;margin-right:48px;height:18px;margin-top:10px;font-size:11px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.axis span{position:absolute;top:0;transform:translateX(-50%)}
+.chart figcaption{font-size:12px;line-height:1.4;color:var(--ink-2);margin-top:12px;max-width:30em}
+.mini{grid-column:9/13;display:grid;grid-template-columns:1fr 1fr;column-gap:var(--g);align-self:start}
+.mini div{border-top:1px solid var(--ink);padding-top:10px}
+.mini dt{font-size:clamp(40px,4vw,60px);font-weight:700;letter-spacing:-.05em;line-height:1;margin-left:-.04em}
+.mini dd{margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--ink-2);max-width:12em}
+.r-now h3{font-size:clamp(24px,2.3vw,34px)}
+
+/* ---------------------------------------------------------------- about */
+.bio{grid-column:4/11}
+.bio p{font-size:clamp(17px,1.3vw,19px);line-height:1.5;max-width:40em}
+.bio p + p{margin-top:1em}
+.bio p:first-child{font-size:clamp(22px,2.05vw,30px);line-height:1.22;letter-spacing:-.018em;max-width:25em;margin-bottom:.4em}
+.gallery{grid-column:4/13;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--g);margin-top:40px}
+.gallery a{display:block;border:1px solid var(--ink);overflow:hidden}
+.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.gallery figcaption{font-size:12px;color:var(--ink-2);margin-top:6px}
+
+/* ---------------------------------------------------------------- news */
+.news-row{padding:16px 0 17px;border-bottom:1px solid var(--hair);align-items:baseline}
+.news-row:first-child{border-top:1px solid var(--ink)}
+.news-tag{grid-column:1/4;font-size:15px;font-weight:700}
+.news-text{grid-column:4/11;font-size:clamp(17px,1.3vw,19px);line-height:1.42}
+.news-text em{font-style:normal;font-weight:700}
+
+/* ---------------------------------------------------------------- research */
+.themes{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);row-gap:44px}
+.theme{grid-column:span 4;border-top:1px solid var(--ink);padding-top:14px}
+.theme-no{display:block;font-size:clamp(34px,3.6vw,52px);font-weight:700;letter-spacing:-.05em;line-height:.9;color:var(--red);margin-left:-.04em;font-variant-numeric:tabular-nums}
+.theme h3{font-size:clamp(20px,1.6vw,24px);line-height:1.12;letter-spacing:-.02em;font-weight:700;margin-top:18px;max-width:15em}
+.theme p{font-size:15px;line-height:1.45;color:var(--ink-2);margin-top:10px;max-width:27em}
+.theme--fig figure{margin-top:0}
+.scope-screen{position:relative;aspect-ratio:5/4;border:1px solid var(--ink);background:#fff}
+.scope-screen canvas{display:block;width:100%;height:100%;cursor:ew-resize}
+.scope-tag{position:absolute;top:8px;font-size:11px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.scope-tag--l{left:10px}
+.scope-tag--r{right:10px;color:var(--red)}
+.theme--fig figcaption{font-size:12px;line-height:1.4;color:var(--ink-2);margin-top:10px;max-width:30em}
+
+/* ---------------------------------------------------------------- publications */
+.selected{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);row-gap:36px}
+.sel{grid-column:span 4;display:flex;flex-direction:column;border-top:1px solid var(--ink);padding-top:14px}
+.sel-fig{position:relative;display:block;aspect-ratio:4/3;border:1px solid var(--ink);background:#fff;overflow:hidden}
+.sel-fig img{width:100%;height:100%;object-fit:contain;padding:12px;transition:transform .4s ease}
+.sel-fig::after{content:"+";position:absolute;right:0;top:0;width:28px;height:28px;background:var(--ink);color:#fff;font:700 18px/28px var(--sans);text-align:center;transition:background .15s}
+.sel-fig:hover::after{background:var(--red)}
+.sel-fig:hover img{transform:scale(1.02)}
+.sel-meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;margin-top:16px}
+.sel-no{font-size:28px;line-height:.9;font-weight:700;letter-spacing:-.05em;color:var(--red);font-variant-numeric:tabular-nums}
+.sel-venue{font-size:13px;font-weight:700}
+.sel h3{font-size:clamp(19px,1.5vw,22px);line-height:1.15;letter-spacing:-.02em;font-weight:700;margin-top:10px}
+.sel h3 a:hover{color:var(--red)}
+.sel .claim{font-size:15px;margin-top:10px;color:var(--ink-2)}
+.sel .tags{margin:12px 0 0}
+
+.filters{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:24px;margin-top:64px;border-top:3px solid var(--ink);padding-top:4px}
+.filters-lab{font-size:12px;font-weight:700;color:var(--ink-2);margin-right:4px}
+.chip{font-size:14px;font-weight:700;padding:12px 0 10px;border-bottom:2px solid transparent;color:var(--ink-2);transition:color .15s,border-color .15s}
+.chip span{font-weight:400;margin-left:3px;font-variant-numeric:tabular-nums}
+.chip:hover{color:var(--red)}
+.chip[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--red)}
+
+.pubs{margin-top:22px}
+.pubs__group{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);border-top:1px solid var(--ink);padding:24px 0 32px}
+.pubs__year{grid-column:1/3;font-size:clamp(34px,3.6vw,52px);font-weight:700;letter-spacing:-.05em;line-height:.9;margin-left:-.04em;font-variant-numeric:tabular-nums}
+.pubs__list{grid-column:3/13;display:grid;row-gap:28px}
+.pub{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,8fr);column-gap:var(--g);align-items:start}
+.pub-vis{position:relative;display:block;aspect-ratio:16/10;border:1px solid var(--hair);background:#fff;overflow:hidden;transition:border-color .15s}
+a.pub-vis:hover{border-color:var(--ink)}
+.pub-vis img{width:100%;height:100%;object-fit:contain;padding:8px}
+.pub-vis--dark{background:#000;border-color:#000}
+.venue-tile{display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px;border-color:var(--ink)}
+.venue-tile b{font-size:clamp(22px,2.1vw,32px);letter-spacing:-.04em;line-height:1;font-weight:700}
+.venue-tile span{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.venue-tile::after{content:"";position:absolute;top:12px;right:12px;width:10px;height:10px;background:var(--red)}
+.scope-tile{border-color:var(--ink)}
+.scope-tile canvas{display:block;width:100%;height:100%}
+.scope-tile .scope-tag{top:6px}
+.pub h3{font-size:clamp(17px,1.3vw,19px);line-height:1.25;letter-spacing:-.012em;font-weight:700}
+.pub h3 a{transition:color .15s}
+.pub h3 a:hover{color:var(--red)}
+.pub-authors{font-size:14px;line-height:1.42;color:var(--ink-2);margin-top:6px}
+.pub-authors .me{color:var(--ink);font-weight:700}
+.pub__count{color:var(--ink-2)}
+.pub-strip{display:block;margin-top:10px;max-width:440px;background:#000;border:1px solid #000}
+.pub-strip img{width:100%}
+.pub-foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:13px}
+.pub-venue{font-weight:700}
+.pub-links{display:inline-flex;gap:14px}
+.pub-links a{font-weight:700;border-bottom:1px solid var(--ink);padding-bottom:1px;transition:color .15s,border-color .15s}
+.pub-links a:hover{color:var(--red);border-color:var(--red)}
+
+/* ---------------------------------------------------------------- experience */
+.xp-row{padding:26px 0 32px;border-top:1px solid var(--ink);align-items:start}
+.xp-when{grid-column:1/4;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;padding-top:6px}
+.xp-org{grid-column:4/7}
+.xp-org h3{font-size:clamp(24px,2.3vw,34px);line-height:1.05;letter-spacing:-.03em;font-weight:700}
+.xp-org p{font-size:15px;line-height:1.35;color:var(--ink-2);margin-top:8px;max-width:17em}
+.xp-points{grid-column:7/13;display:grid;gap:10px;padding-top:6px}
+.xp-points li{position:relative;padding-left:20px;font-size:16px;line-height:1.45;max-width:40em}
+.xp-points li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;background:var(--ink)}
+
+/* ---------------------------------------------------------------- mentorship */
+.mentees{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);row-gap:36px}
+.mentee{grid-column:span 3;border-top:1px solid var(--ink);padding-top:12px;display:flex;flex-direction:column}
+.mentee b{font-size:19px;line-height:1.15;letter-spacing:-.015em}
+.mentee .where{font-size:13px;font-weight:700;color:var(--ink-2);margin-top:6px}
+.mentee .topic{font-size:15px;line-height:1.4;margin-top:12px}
+.mentee .when{font-size:13px;color:var(--ink-2);margin-top:12px;font-variant-numeric:tabular-nums}
+
+/* ---------------------------------------------------------------- recognition */
+.recog{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g)}
+.recog-col{grid-column:span 6}
+.recog-col .lab{margin-bottom:12px}
+.rec-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;padding:14px 0 15px;border-top:1px solid var(--ink)}
+.rec-row b{font-size:19px;line-height:1.2;letter-spacing:-.015em}
+.rec-row .sub{grid-column:1;font-size:15px;color:var(--ink-2);margin-top:4px}
+.rec-row .yr{grid-column:2;grid-row:1/span 2;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec-row .sq{display:inline-block;width:9px;height:9px;background:var(--red);margin-right:10px;vertical-align:2px}
+
+/* ---------------------------------------------------------------- contact + footer */
+.contact{padding-bottom:clamp(48px,5vw,80px)}
+.mail{grid-column:1/13;display:block;font-weight:700;font-size:clamp(28px,6.3vw,94px);line-height:.92;letter-spacing:-.05em;margin-left:-.05em;margin-top:40px;transition:color .15s}
+.mail:hover{color:var(--red)}
+.mail span{display:inline}
+.contact-links{grid-column:1/10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:36px}
+.contact-links .btn + .btn{margin-left:-1px}
+.foot{padding-bottom:36px}
+.foot .g12{border-top:3px solid var(--ink);padding-top:14px;font-size:13px;color:var(--ink-2);align-items:baseline}
+.foot .f1{grid-column:1/4;color:var(--ink);font-weight:700}
+.foot .f2{grid-column:4/7}
+.foot .f3{grid-column:7/10}
+.foot .f4{grid-column:10/13;justify-self:start}
+.foot button{font-size:13px;color:var(--ink-2);border-bottom:1px solid currentColor}
+.foot button:hover{color:var(--red)}
+
+/* 12-column overlay (press G) */
+.overlay{position:fixed;inset:0;pointer-events:none;z-index:40;display:none}
+.overlay .g12{height:100%}
+.overlay span{background:rgba(227,6,19,.07);border-left:1px solid rgba(227,6,19,.25);border-right:1px solid rgba(227,6,19,.25)}
+.show-grid .overlay{display:block}
+
+/* lightbox */
+.lightbox{max-width:min(1180px,94vw);max-height:94vh;padding:0;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);overflow:visible}
+.lightbox::backdrop{background:rgba(255,255,255,.93)}
+.lightbox figure{margin:0;padding:20px}
+.lightbox img{display:block;max-width:100%;max-height:calc(94vh - 120px);margin:0 auto}
+.lightbox figcaption{max-width:900px;margin:14px auto 0;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.lightbox__close{position:absolute;top:-1px;right:-1px;width:40px;height:40px;background:var(--ink);color:#fff;font:700 22px/40px var(--sans);text-align:center}
+.lightbox__close:hover{background:var(--red)}
+
+/* ---------------------------------------------------------------- load motion (only when visible and motion allowed) */
+@keyframes up{from{opacity:0;transform:translateY(.18em)}to{opacity:1;transform:none}}
+@keyframes wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.anim .n1{animation:up .8s cubic-bezier(.2,.7,.1,1) .05s both}
+.anim .n2{animation:up .8s cubic-bezier(.2,.7,.1,1) .16s both}
+.anim .n2 i{animation:pop .45s cubic-bezier(.3,.7,.3,1.2) .85s both}
+.anim .portrait{animation:wipe .9s cubic-bezier(.7,0,.2,1) .1s both}
+.anim .hero .meta,.anim .lede,.anim .hero .links{animation:fade .7s cubic-bezier(.2,.7,.1,1) both}
+.anim .m-areas{animation-delay:.08s}.anim .lede{animation-delay:.3s}.anim .hero .links{animation-delay:.4s}
+.done *{animation:none!important}
+
+/* ---------------------------------------------------------------- tablet */
+@media (max-width:1200px){
+  .m-role{grid-column:1/5}
+  .m-areas{grid-column:5/9}
+  .portrait{grid-column:9/13}
+  .n1{grid-column:1/9}
+  .lede{grid-column:1/9}
+  .links{grid-column:9/13}
+  .bio{grid-column:4/13}
+  .news-text{grid-column:4/13}
+}
+@media (max-width:1000px){
+  .body{grid-column:4/13}
+  .chart,.mini{grid-column:4/13;margin-top:28px;max-width:520px}
+  .theme{grid-column:span 6}
+  .sel{grid-column:span 6}
+  .mentee{grid-column:span 4}
+  .xp-org{grid-column:4/13}
+  .xp-points{grid-column:4/13;margin-top:16px}
+  .recog-col{grid-column:span 12}
+  .recog-col + .recog-col{margin-top:36px}
+  .contact-links{grid-column:1/13}
+  .foot .f3{grid-column:7/13}
+  .foot .f4{grid-column:1/13;margin-top:6px}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:repeat(12,minmax(0,1fr))}
+  .portrait{grid-column:1/7;grid-row:1;align-self:start}
+  .m-role{grid-column:1/7;grid-row:2;margin-top:24px}
+  .m-areas{grid-column:7/13;grid-row:2;margin-top:24px}
+  .n1{grid-column:1/13;grid-row:3;margin-top:24px;margin-bottom:0}
+  .n2{grid-row:4}
+  .lede{grid-column:1/13;grid-row:5}
+  .links{grid-column:1/13;grid-row:6;display:grid;grid-template-columns:repeat(3,1fr);margin-top:24px}
+  .links li + li{margin-top:0;margin-left:-1px}
+  :root{--name:17.6vw}
+  .pubs__year{grid-column:1/13;margin-bottom:18px}
+  .pubs__list{grid-column:1/13}
+  .sel{grid-column:span 12}
+  .sel-fig{max-width:560px}
+  .themes .theme{grid-column:span 12}
+  .theme--fig .scope-screen{max-width:420px}
+  .mentee{grid-column:span 6}
+}
+
+/* ---------------------------------------------------------------- phone */
+@media (max-width:560px){
+  :root{--m:20px;--g:12px;--name:17.4vw}
+  body{font-size:15px}
+  .top .g12{padding-top:16px;padding-bottom:12px}
+  .brand{grid-column:1/13}
+  .nav{grid-column:1/13;margin-top:8px;column-gap:18px}
+  .nav a:not(.nav-key){display:none}
+  .hero{padding-top:20px}
+  .portrait{grid-column:1/10}
+  .redsq{display:block}
+  .m-role{grid-column:1/13;grid-row:5;margin-top:20px;border-top:0;padding-top:0}
+  .m-role .lab{display:none}
+  .role{font-size:19px}
+  .m-areas{display:none}
+  .n1{grid-row:2;margin-top:22px}
+  .n2{grid-row:3}
+  .lede{grid-row:6;margin-top:16px;font-size:20px;line-height:1.24}
+  .links{grid-row:7;grid-template-columns:1fr;margin-top:22px}
+  .links li + li{margin-left:0;margin-top:-1px}
+  .btn{height:48px}
+  .sec-head h2,.sec-head p{grid-column:1/13}
+  .sec-head p{margin-top:2px}
+  .lbl{grid-column:1/13;flex-direction:row;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .no{font-size:34px;margin-bottom:0;margin-right:4px}
+  .body,.chart,.mini{grid-column:1/13;max-width:none}
+  .chart,.mini{margin-top:26px}
+  .row{padding:22px 0 28px}
+  .bio{grid-column:1/13}
+  .news-tag,.news-text{grid-column:1/13}
+  .news-text{margin-top:4px}
+  .pub{grid-template-columns:118px minmax(0,1fr);column-gap:14px}
+  .venue-tile{padding:8px 9px}
+  .venue-tile b{font-size:19px}
+  .venue-tile::after{top:8px;right:8px;width:7px;height:7px}
+  .scope-tile .scope-tag{display:none}
+  .filters{column-gap:16px}
+  .chip{padding:9px 0 7px;font-size:13px}
+  .xp-when{grid-column:1/13;padding-top:0}
+  .xp-org,.xp-points{grid-column:1/13}
+  .xp-org{margin-top:8px}
+  .mentee{grid-column:span 12}
+  .contact-links{grid-template-columns:1fr}
+  .contact-links .btn + .btn{margin-left:0;margin-top:-1px}
+  .mail span{display:block}
+  .foot .f1,.foot .f2,.foot .f3,.foot .f4{grid-column:1/13}
+  .foot .f2,.foot .f3{margin-top:4px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+.foot .foot-link{color:var(--ink-2);border-bottom:1px solid currentColor;text-decoration:none}
+.foot .foot-link:hover{color:var(--red)}
+.foot .foot-sep{color:var(--hair)}
+
+/* Standalone essay pages (e.g. /45-minute-rule/), layered on swiss.css */
+.essay{padding-top:clamp(40px,6vw,88px);padding-bottom:clamp(56px,7vw,110px)}
+.essay-head{border-bottom:3px solid var(--ink);padding-bottom:clamp(24px,3vw,40px);margin-bottom:clamp(28px,3.5vw,56px)}
+.e-kicker{grid-column:1/13;margin:0 0 16px}
+.e-title{grid-column:1/13;font-size:clamp(46px,9.4vw,150px);line-height:.9;font-weight:700;letter-spacing:-.055em;margin:0}
+.e-title i{display:inline-block;width:.16em;height:.16em;background:var(--red);margin-left:.04em;vertical-align:baseline}
+.e-by{grid-column:1/13;margin:20px 0 0;font-size:15px;color:var(--ink-2)}
+.e-by b{color:var(--ink)}
+.essay-body{align-items:start}
+.e-toc{grid-column:1/4;position:sticky;top:24px;font-size:13px;line-height:1.35}
+.e-toc ol{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--ink)}
+.e-toc a{display:block;padding:7px 0;border-bottom:1px solid var(--hair);color:var(--ink);text-decoration:none}
+.e-toc a:hover{color:var(--red)}
+.e-toc .sub a{padding-left:18px;color:var(--ink-2)}
+.e-toc .sub a:hover{color:var(--red)}
+.e-text{grid-column:4/11;font-size:clamp(18px,1.32vw,20px);line-height:1.56;letter-spacing:-.004em;max-width:36em}
+.e-text p{margin:0 0 1.05em}
+.e-text strong{font-weight:700}
+.e-text .tldr{font-size:clamp(20px,1.6vw,24px);line-height:1.42;letter-spacing:-.012em;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:20px 0 22px;margin:0 0 1.4em}
+.e-text .tldr strong{color:var(--red)}
+.e-text .pull{font-size:clamp(21px,1.85vw,27px);line-height:1.28;letter-spacing:-.018em;margin:1.25em 0 1.35em;padding-left:18px;border-left:4px solid var(--red)}
+.e-text h2{font-size:clamp(30px,3vw,46px);line-height:1.02;letter-spacing:-.035em;font-weight:700;margin:1.55em 0 .7em;padding-top:14px;border-top:3px solid var(--ink);scroll-margin-top:24px}
+.e-text h3{display:grid;grid-template-columns:2.1em minmax(0,1fr);align-items:baseline;font-size:clamp(21px,1.72vw,26px);line-height:1.16;letter-spacing:-.02em;font-weight:700;margin:1.7em 0 .65em;padding-top:12px;border-top:1px solid var(--ink);scroll-margin-top:24px}
+.e-text h2 + h3{margin-top:.9em}
+.e-text h3 .hn{color:var(--red);font-variant-numeric:tabular-nums}
+.e-text hr{border:0;border-top:1px solid var(--ink);margin:2.2em 0}
+.e-text ul{list-style:none;padding:0;margin:0 0 1.2em;border-top:1px solid var(--hair)}
+.e-text li{position:relative;padding:12px 0 12px 30px;border-bottom:1px solid var(--hair)}
+.e-text li::before{content:"";position:absolute;left:0;top:calc(12px + .74em);width:14px;height:2px;background:var(--red)}
+.e-text .sig{font-weight:700;margin-top:1.7em}
+.e-text .sig::before{content:"";display:block;width:48px;height:3px;background:var(--ink);margin-bottom:12px}
+.e-text .back{display:inline-block;margin-top:1.4em;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:1px solid currentColor}
+.e-text .back:hover{color:var(--red)}
+@media (max-width:1100px){.e-toc{display:none}.e-text{grid-column:1/12}}
+@media (max-width:640px){.e-text{grid-column:1/13}.e-text h3{grid-template-columns:1.9em minmax(0,1fr)}}
+@media print{.top,.foot,.e-toc{display:none}.e-text{grid-column:1/13;max-width:none}.essay{padding:0}}
+.e-text .tldr{border-top:0;padding-top:2px}
+.e-text .tldr + hr{display:none}
+
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The 45-Minute Rule", "url": "https://shervinghasemlou.com/45-minute-rule/", "mainEntityOfPage": "https://shervinghasemlou.com/45-minute-rule/", "author": {"@type": "Person", "name": "Shervin Ghasemlou", "url": "https://shervinghasemlou.com/"}}</script>
+</head>
+<body class="t-swiss t-essay"><a class="skip" href="#essay-text">Skip to text</a>
+<header class="top wrap"><div class="g12"><a class="brand" href="../">Shervin Ghasemlou</a><nav class="nav" aria-label="Site"><a class="nav-key" href="../">Home</a><a class="nav-key" href="../#publications">Publications</a><a class="nav-key" href="../#contact">Contact</a></nav></div></header>
+<main id="main" class="essay wrap">
+  <div class="g12 essay-head">
+    <p class="lab e-kicker">Essay</p>
+    <h1 class="e-title">The 45-Minute Rule<i aria-hidden="true"></i></h1>
+    <p class="e-by">By <b>Shervin Ghasemlou</b></p>
+  </div>
+  <div class="g12 essay-body">
+    <aside class="e-toc" aria-label="Contents"><p class="lab">Contents</p><ol><li class="top"><a href="#why">Why?</a></li><li class="sub"><a href="#1-established-competence-should-count-for-something">1. Established competence should count for something.</a></li><li class="sub"><a href="#2-i-have-been-on-the-other-side-of-the-table">2. I have been on the other side of the table.</a></li><li class="sub"><a href="#3-i-am-not-interested-in-competing-with-dishonesty">3. I am not interested in competing with dishonesty.</a></li><li class="sub"><a href="#4-your-institutional-risk-is-not-my-personal-obligation">4. Your institutional risk is not my personal obligation.</a></li><li class="sub"><a href="#5-seniority-should-change-what-you-evaluate">5. Seniority should change what you evaluate.</a></li><li class="sub"><a href="#6-my-time-has-value">6. My time has value.</a></li><li class="top"><a href="#how-it-works">How it works</a></li><li class="top"><a href="#a-matter-of-mutual-choice">A matter of mutual choice</a></li><li class="top"><a href="#a-note-to-fellow-researchers-and-professionals">A note to fellow researchers and professionals</a></li></ol></aside>
+    <article class="e-text" id="essay-text">
+<p class="tldr"><strong>TL;DR:</strong> If you approach me about an employment opportunity, you have a single 45-minute interview to determine whether you want to hire me. I consider my academic and professional record sufficient evidence of foundational technical competence. I refuse to repeatedly prove basic qualifications, compete against candidates who game the interview process, or subsidize inefficient hiring practices with my time. If I apply for a position myself, that is a different story.</p>
+<hr>
+<p>If your organization approaches me about an employment opportunity, I am willing to dedicate a maximum of 45 minutes, in a single interview, to your hiring process.</p>
+<p class="pull"><strong>If my CV, research record, professional contributions, and 45 minutes of substantive conversation are insufficient for you to extend an offer, please do not contact me.</strong></p>
+<h2 id="why">Why?</h2>
+<h3 id="1-established-competence-should-count-for-something"><span class="hn">1.</span><span>Established competence should count for something.</span></h3>
+<p>If you are interviewing someone for a Senior Staff or Principal AI Scientist position and your primary concern is whether they can solve a LeetCode problem or implement a basic machine learning algorithm, I fundamentally question your understanding of the position you are hiring for.</p>
+<p>How exactly does someone earn a Ph.D. in Computer Science, spend years in technically demanding research positions, train frontier-scale models, publish scientific papers, and ship sophisticated AI systems to millions of users without possessing foundational technical competence?</p>
+<p>An established professional record is not proof of competence in every conceivable area, but it is substantial evidence of competence. Disregarding years of demonstrated ability in favor of a brief coding exercise is, in my view, poor scientific judgment.</p>
+<p class="pull"><strong>At this level, you should be evaluating the ceiling of someone&#x27;s capabilities, not repeatedly verifying the floor.</strong></p>
+<h3 id="2-i-have-been-on-the-other-side-of-the-table"><span class="hn">2.</span><span>I have been on the other side of the table.</span></h3>
+<p>I have personally interviewed more than 120 candidates and made or contributed to numerous hiring decisions. In my experience, I could often form a remarkably confident assessment of a candidate&#x27;s suitability within the first five to ten minutes of a substantive technical conversation.</p>
+<p>That initial judgment was not infallible, but the remainder of the interview was frequently more about validating an assessment than discovering something fundamentally new.</p>
+<p>The depth of someone&#x27;s understanding, the way they frame problems, the quality of their questions, their intellectual independence, and their ability to reason through unfamiliar territory can become apparent remarkably quickly.</p>
+<p>I have found that a natural, technically substantive conversation often reveals more about a candidate than a carefully rehearsed solution to a standardized problem.</p>
+<p class="pull"><strong>A skilled interviewer should know how to extract meaningful information, not merely how to administer an assessment.</strong></p>
+<h3 id="3-i-am-not-interested-in-competing-with-dishonesty"><span class="hn">3.</span><span>I am not interested in competing with dishonesty.</span></h3>
+<p>With the proliferation of AI-powered interview assistance, leaked question banks, and increasingly sophisticated cheating mechanisms, conventional technical interviews are becoming questionable instruments of evaluation.</p>
+<p>Someone who approaches an interview honestly may find themselves competing against someone who has rehearsed the exact questions or is receiving assistance in real time.</p>
+<p>When an evaluation process increasingly rewards preparation for the evaluation itself, or the ability to circumvent it, rather than the underlying competence it claims to measure, its legitimacy deserves scrutiny.</p>
+<p class="pull"><strong>I have no interest in participating in an arms race in which dishonesty can become a competitive advantage.</strong></p>
+<h3 id="4-your-institutional-risk-is-not-my-personal-obligation"><span class="hn">4.</span><span>Your institutional risk is not my personal obligation.</span></h3>
+<p>I understand why organizations design hiring processes to minimize false positives. A bad hire can be expensive, and no hiring manager wants to be responsible for one.</p>
+<p>However, organizations often address this problem by transferring the cost of their uncertainty to candidates. More rounds, more assessments, more interviewers, and more hours of unpaid preparation.</p>
+<p>The organization reduces its perceived risk at the expense of the candidate&#x27;s time.</p>
+<p class="pull"><strong>I see no reason to subsidize your hiring process&#x27;s inability to distinguish qualified candidates from unqualified ones.</strong></p>
+<p>Moreover, a process designed primarily to avoid false positives may systematically produce false negatives. The most capable candidates are not necessarily those most willing to endure the process.</p>
+<p>A sufficiently burdensome hiring process may ultimately select for willingness to be interviewed rather than suitability for the position.</p>
+<p>There is also a selection bias that organizations rarely acknowledge: exceptionally capable professionals with fulfilling careers and attractive alternatives may simply decline to participate. Their absence from your candidate pool will never appear in your hiring metrics.</p>
+<h3 id="5-seniority-should-change-what-you-evaluate"><span class="hn">5.</span><span>Seniority should change what you evaluate.</span></h3>
+<p>At the Senior Staff and Principal levels, the questions worth asking are fundamentally different:</p>
+<ul><li>Can this person identify consequential problems that others have overlooked?</li><li>Can they challenge established assumptions and formulate fundamentally better approaches?</li><li>Can they exercise sound scientific judgment under uncertainty?</li><li>Can they establish a research direction rather than merely execute one?</li><li>Can their contributions meaningfully alter the trajectory of an organization?</li></ul>
+<p>These are the capabilities I would expect a competent hiring panel to investigate.</p>
+<p>If your evaluation of a Principal AI Scientist is substantially the same as your evaluation of a recent graduate, perhaps it is your evaluation methodology, rather than the candidate&#x27;s qualifications, that deserves examination.</p>
+<h3 id="6-my-time-has-value"><span class="hn">6.</span><span>My time has value.</span></h3>
+<p>I would rather spend ten hours investigating a difficult research question, developing an original idea, or being with my family than spend those hours repeatedly demonstrating that I deserve to do work I have already been doing for years.</p>
+<p>Time is a finite and nonrenewable resource. I choose to allocate mine deliberately.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>The entire 45 minutes are yours to allocate as you see fit. You may evaluate my technical depth, mathematical reasoning, scientific judgment, research capabilities, leadership, past contributions, or future ideas.</p>
+<p>You are welcome to invite as many decision-makers as you wish to that conversation.</p>
+<p class="pull"><strong>There will be no preliminary screening calls, take-home assignments, additional interview rounds, or follow-up assessments.</strong></p>
+<p>You are welcome to make an offer or decide against it.</p>
+<h2 id="a-matter-of-mutual-choice">A matter of mutual choice</h2>
+<p>I recognize that this policy will make me incompatible with the hiring practices of many organizations. I am entirely comfortable with that consequence.</p>
+<p>I am not asking anyone to change their hiring process, nor do I believe any organization owes me an offer.</p>
+<p>But neither do I owe any organization hours of my life simply because it has expressed an interest in hiring me.</p>
+<p>Organizations are selective about whom they hire. I am equally entitled to be selective about how I am hired.</p>
+<p class="pull"><strong>I have spent my career developing and demonstrating my competence. I have no intention of spending the remainder of it auditioning for its existence.</strong></p>
+<p class="sig">Shervin Ghasemlou</p>
+<hr>
+<h2 id="a-note-to-fellow-researchers-and-professionals">A note to fellow researchers and professionals</h2>
+<p>If this resonates with you, feel free to share, link to, reproduce, or adapt this page for your own website. No attribution or permission is necessary.</p>
+<p>The current hiring culture persists partly because we collectively accept its terms as inevitable. They are not.</p>
+<p class="pull"><strong>Companies have hiring policies. There is no reason professionals cannot have their own.</strong></p>
+<a class="back" href="../">Back to Shervin Ghasemlou</a>
+    </article>
+  </div>
+</main>
+<footer class="foot wrap"><div class="g12"><span class="f1">Shervin Ghasemlou</span><span class="f2"><a href="mailto:shervinghasemlou@gmail.com">shervinghasemlou@gmail.com</a></span><span class="f3"><a class="foot-link" href="../">Home</a></span></div></footer>
+</body></html>
