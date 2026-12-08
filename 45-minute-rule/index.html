@@ -479,4 +479,49 @@ a.pub-vis:hover{border-color:var(--ink)}
   </article>
 </main>
 <footer class="foot wrap"><div class="g12"><span class="f1">Shervin Ghasemlou</span><span class="f2"><a href="mailto:shervinghasemlou@gmail.com">shervinghasemlou@gmail.com</a></span><span class="f3"><a class="foot-link" href="../">Home</a></span></div></footer>
+<script>
+// Privacy-friendly page-view counter: no cookies, nothing stored on the visitor's device, no IP stored.
+// Writes one record per page view to Firestore (create-only, enforced by security rules).
+(() => {
+  try {
+    const P = "shervinghasemlou-stats", K = "AIzaSyBoZ_ozbv0KQk9PmcA2OtZZX2OEjMkGTa0";
+    const n = navigator, ua = n.userAgent || "";
+    if (n.doNotTrack === "1" || window.doNotTrack === "1" || n.globalPrivacyControl === true) return;
+    try { if (localStorage.getItem("sg_ignore") === "1") return; } catch (e) { /* storage blocked */ }
+    if (/bot|crawl|spider|slurp|headless|lighthouse/i.test(ua)) return;
+    const cut = (s, m) => String(s || "").slice(0, m);
+    let ref = "", entry = true;
+    try {
+      if (document.referrer) {
+        const r = new URL(document.referrer);
+        if (r.hostname === location.hostname) entry = false;
+        else ref = cut(r.hostname + r.pathname, 200);
+      }
+    } catch (e) { /* malformed referrer */ }
+    const os = /iPhone|iPad|iPod/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Mac OS X/.test(ua) ? "macOS"
+      : /Windows/.test(ua) ? "Windows" : /Linux|CrOS/.test(ua) ? "Linux" : "Other";
+    const br = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Firefox\//.test(ua) ? "Firefox"
+      : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Other";
+    const dev = /iPad|Tablet/.test(ua) ? "tablet" : /Mobi|iPhone|Android/.test(ua) ? "mobile" : "desktop";
+    const abc = "abcdefghijklmnopqrstuvwxyz0123456789";
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(20)), b => abc[b % 36]).join("");
+    const s = v => ({ stringValue: v });
+    const fields = {
+      path: s(cut(location.pathname, 120)), ref: s(ref), entry: { booleanValue: entry },
+      lang: s(cut(n.language, 20)), tz: s(cut(Intl.DateTimeFormat().resolvedOptions().timeZone, 50)),
+      dev: s(dev), os: s(os), br: s(br), scr: s(cut(screen.width + "x" + screen.height, 20)),
+    };
+    const base = "projects/" + P + "/databases/(default)/documents";
+    fetch("https://firestore.googleapis.com/v1/" + base + ":commit?key=" + K, {
+      method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ writes: [{
+        update: { name: base + "/visits/" + id, fields },
+        updateTransforms: [{ fieldPath: "ts", setToServerValue: "REQUEST_TIME" }],
+        currentDocument: { exists: false },
+      }] }),
+    }).catch(() => {});
+  } catch (e) { /* never break the page */ }
+})();
+
+</script>
 </body></html>
