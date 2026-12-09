@@ -408,6 +408,21 @@ a.pub-vis:hover{border-color:var(--ink)}
 .e-text li{margin:.35em 0}
 @media (max-width:640px){.e-text{font-size:17px}}
 @media print{.top,.foot{display:none}.essay{padding:0}}
+/* /guess/ page */
+.guess-form{margin:1.4em 0 1em}
+.guess-form label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+.guess-row{display:flex;gap:10px;flex-wrap:wrap}
+.guess-row input{font:inherit;font-size:22px;width:min(260px,100%);height:52px;padding:0 14px;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);letter-spacing:.04em}
+.guess-row input:focus{outline:2px solid var(--red);outline-offset:2px}
+.guess-row button{height:52px;padding:0 22px;font:inherit;font-weight:700;font-size:16px;background:var(--ink);color:#fff;border:1px solid var(--ink);cursor:pointer}
+.guess-row button:hover{background:var(--red);border-color:var(--red)}
+.guess-row button:disabled{opacity:.6;cursor:default}
+.guess-out{min-height:1.6em;font-size:18px;color:var(--ink-2)}
+.guess-out.miss{color:var(--ink)}
+.guess-out.win{color:var(--ink);font-size:clamp(26px,3vw,36px);line-height:1.2;letter-spacing:-.02em}
+.guess-out.win b{color:var(--red)}
+.guess-left{font-size:14px;color:var(--ink-2);margin:-.4em 0 .6em}
+.guess-row input:disabled{background:#f4f4f4;color:var(--ink-2)}
 
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The 45-Minute Rule", "url": "https://shervinghasemlou.com/45-minute-rule/", "mainEntityOfPage": "https://shervinghasemlou.com/45-minute-rule/", "author": {"@type": "Person", "name": "Shervin Ghasemlou", "url": "https://shervinghasemlou.com/"}}</script>
