@@ -463,7 +463,7 @@ a.pub-vis:hover{border-color:var(--ink)}
 <main id="main" class="essay wrap chat">
   <article class="e-text">
 <h1>Chat</h1>
-<p>A small language model, Qwen3-0.6B, running entirely in your browser. Your browser downloads the model once (about 570 MB) and runs it locally, so nothing you type leaves your device.</p>
+<p>A small language model, Qwen3-0.6B, running entirely in your browser. Your browser downloads the model once (about 570 MB) and runs it locally, so nothing you type leaves your device unless you turn on web search.</p>
 <p class="note">It is a general-purpose 0.6-billion-parameter model, so it can be wrong, and it knows nothing about me. It works best on a recent laptop or desktop.</p>
 <button type="button" id="chat-start" class="chat-btn solid">Start the model (about 570 MB)</button>
 <div id="chat-load" hidden><div class="chat-bar"><span id="chat-fill"></span></div></div>
@@ -477,10 +477,10 @@ a.pub-vis:hover{border-color:var(--ink)}
       <button type="submit" id="chat-send" class="chat-btn solid" disabled>Send</button>
       <button type="button" id="chat-stop" class="chat-btn" hidden>Stop</button>
       <label class="chat-think"><input type="checkbox" id="chat-think"> Think first (slower, often better)</label>
-      
+      <label class="chat-think"><input type="checkbox" id="chat-search"> Search the web</label>
       <button type="button" id="chat-reset" class="chat-link">New chat</button>
     </div>
-    
+    <p class="chat-device" id="chat-search-note" hidden>Web search is on: your question is sent to a search service (Tavily) through my relay, and the top results are given to the model. The answer is still written in your browser.</p>
   </form>
 </div>
   </article>
@@ -495,7 +495,7 @@ a.pub-vis:hover{border-color:var(--ink)}
     form: $("chat-form"), input: $("chat-input"), send: $("chat-send"), stop: $("chat-stop"), reset: $("chat-reset"),
     think: $("chat-think"), panel: $("chat-panel"), device: $("chat-device"), search: $("chat-search"),
   };
-  const RELAY = "";
+  const RELAY = "https://site-search-relay.vercel.app/api/search";
   const SYSTEM = "You are a helpful, concise assistant. You are Qwen3-0.6B, a small language model running entirely in " +
     "the user's web browser, so you can make mistakes; say so when you are unsure. Answer in the user's language.";
   const MAX_NEW = { fast: 512, think: 1536 }, MAX_PROMPT = 1536, STALL_MS = 60000;
@@ -562,7 +562,7 @@ a.pub-vis:hover{border-color:var(--ink)}
     if (worker) worker.terminate();
     files.clear();
     lastProgress = performance.now();
-    worker = new Worker(new URL("worker.js?v=3", location.href), { type: "module" });
+    worker = new Worker(new URL("worker.js?v=4", location.href), { type: "module" });
     worker.onmessage = e => onMessage(e.data);
     worker.onerror = e => { e.preventDefault(); failed("could not start (" + (e.message || "worker error") + ")"); };
     const cfg = plan[step];
