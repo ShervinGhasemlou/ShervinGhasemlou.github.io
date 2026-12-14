@@ -459,9 +459,9 @@ a.pub-vis:hover{border-color:var(--ink)}
 <main id="main" class="essay wrap chat">
   <article class="e-text">
 <h1>Chat</h1>
-<p>A small language model, Qwen3-0.6B, running entirely in your browser. Nothing you type leaves your device: your browser downloads the model once and runs it locally.</p>
+<p>A small language model, Qwen3-0.6B, running entirely in your browser. Nothing you type leaves your device: your browser downloads the model once (about 570 MB) and runs it locally.</p>
 <p class="note">It is a general-purpose 0.6-billion-parameter model, so it can be wrong, and it knows nothing about me. It works best on a recent laptop or desktop.</p>
-<button type="button" id="chat-start" class="chat-btn solid">Start the model</button>
+<button type="button" id="chat-start" class="chat-btn solid">Start the model (about 570 MB)</button>
 <div id="chat-load" hidden><div class="chat-bar"><span id="chat-fill"></span></div></div>
 <p id="chat-status" class="chat-status" role="status" aria-live="polite"></p>
 <div id="chat-panel" hidden>
@@ -548,14 +548,14 @@ a.pub-vis:hover{border-color:var(--ink)}
         }
       } catch (e) { /* no adapter */ }
     }
-    p.push({ device: "wasm", dtype: "q4" });
+    p.push({ device: "wasm", dtype: "q8" });     // CPU: 8-bit build (618 MB) is lighter than the 4-bit one (919 MB)
     return p;
   }
   function spawn() {
     if (worker) worker.terminate();
     files.clear();
     lastProgress = performance.now();
-    worker = new Worker(new URL("worker.js?v=1", location.href), { type: "module" });
+    worker = new Worker(new URL("worker.js?v=2", location.href), { type: "module" });
     worker.onmessage = e => onMessage(e.data);
     worker.onerror = e => { e.preventDefault(); failed("could not start (" + (e.message || "worker error") + ")"); };
     const cfg = plan[step];

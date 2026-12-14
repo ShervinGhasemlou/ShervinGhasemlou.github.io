@@ -4,7 +4,7 @@
 import * as T from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5";
 
 const MODEL = "onnx-community/Qwen3-0.6B-ONNX";
-const REVISION = "main";
+const REVISION = "79346d370dfae34801d26993fda9ae2372900fd0";
 T.env.allowLocalModels = false;
 
 let tok = null, model = null, stopper = null;
