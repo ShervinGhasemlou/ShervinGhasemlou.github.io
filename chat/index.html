@@ -451,6 +451,10 @@ a.pub-vis:hover{border-color:var(--ink)}
 .chat-think{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2);cursor:pointer}
 .chat-actions .chat-link{margin-left:auto}
 @media (max-width:640px){.chat-actions .chat-link{margin-left:0}}
+.sources{list-style:decimal;margin:10px 0 0;padding-left:1.4em;font-size:13px;color:var(--ink-2)}
+.sources li{margin:3px 0}
+.sources a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.sources span{color:var(--ink-2)}
 
 </style>
 </head>
@@ -459,7 +463,7 @@ a.pub-vis:hover{border-color:var(--ink)}
 <main id="main" class="essay wrap chat">
   <article class="e-text">
 <h1>Chat</h1>
-<p>A small language model, Qwen3-0.6B, running entirely in your browser. Nothing you type leaves your device: your browser downloads the model once (about 570 MB) and runs it locally.</p>
+<p>A small language model, Qwen3-0.6B, running entirely in your browser. Your browser downloads the model once (about 570 MB) and runs it locally, so nothing you type leaves your device.</p>
 <p class="note">It is a general-purpose 0.6-billion-parameter model, so it can be wrong, and it knows nothing about me. It works best on a recent laptop or desktop.</p>
 <button type="button" id="chat-start" class="chat-btn solid">Start the model (about 570 MB)</button>
 <div id="chat-load" hidden><div class="chat-bar"><span id="chat-fill"></span></div></div>
@@ -473,8 +477,10 @@ a.pub-vis:hover{border-color:var(--ink)}
       <button type="submit" id="chat-send" class="chat-btn solid" disabled>Send</button>
       <button type="button" id="chat-stop" class="chat-btn" hidden>Stop</button>
       <label class="chat-think"><input type="checkbox" id="chat-think"> Think first (slower, often better)</label>
+      
       <button type="button" id="chat-reset" class="chat-link">New chat</button>
     </div>
+    
   </form>
 </div>
   </article>
@@ -487,8 +493,9 @@ a.pub-vis:hover{border-color:var(--ink)}
   const ui = {
     start: $("chat-start"), load: $("chat-load"), fill: $("chat-fill"), status: $("chat-status"), log: $("chat-log"),
     form: $("chat-form"), input: $("chat-input"), send: $("chat-send"), stop: $("chat-stop"), reset: $("chat-reset"),
-    think: $("chat-think"), panel: $("chat-panel"), device: $("chat-device"),
+    think: $("chat-think"), panel: $("chat-panel"), device: $("chat-device"), search: $("chat-search"),
   };
+  const RELAY = "";
   const SYSTEM = "You are a helpful, concise assistant. You are Qwen3-0.6B, a small language model running entirely in " +
     "the user's web browser, so you can make mistakes; say so when you are unsure. Answer in the user's language.";
   const MAX_NEW = { fast: 512, think: 1536 }, MAX_PROMPT = 1536, STALL_MS = 60000;
@@ -555,7 +562,7 @@ a.pub-vis:hover{border-color:var(--ink)}
     if (worker) worker.terminate();
     files.clear();
     lastProgress = performance.now();
-    worker = new Worker(new URL("worker.js?v=2", location.href), { type: "module" });
+    worker = new Worker(new URL("worker.js?v=3", location.href), { type: "module" });
     worker.onmessage = e => onMessage(e.data);
     worker.onerror = e => { e.preventDefault(); failed("could not start (" + (e.message || "worker error") + ")"); };
     const cfg = plan[step];
@@ -608,6 +615,14 @@ a.pub-vis:hover{border-color:var(--ink)}
     }
   }
 
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+  function addSources(el, results) {
+    const box = document.createElement("ol");
+    box.className = "sources";
+    box.innerHTML = results.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener nofollow">${esc(x.title || host(x.url))}</a> <span>${esc(host(x.url))}</span></li>`).join("");
+    el.insertBefore(box, el.querySelector(".meta"));
+  }
+
   function finishTurn(stats, error) {
     if (!cur) { setBusy(false); return; }
     const answer = render(cur.el, cur.raw, false);
@@ -618,6 +633,8 @@ a.pub-vis:hover{border-color:var(--ink)}
       meta.textContent = `${stats.tokens} tokens · ${rate} tokens/s` + (cur.stopped ? " · stopped" : "") +
         (stats.dropped ? " · oldest messages left out to fit" : "");
     }
+    if (cur.sources && cur.sources.length && answer) addSources(cur.el, cur.sources);
+    if (cur.note) meta.textContent = cur.note + (meta.textContent ? " · " + meta.textContent : "");
     if (answer) history.push({ role: "assistant", content: answer });
     else history.pop();          // nothing came back: forget the question too
     cur = null;
@@ -633,20 +650,38 @@ a.pub-vis:hover{border-color:var(--ink)}
     step = 0;
     spawn();
   });
-  ui.form.addEventListener("submit", e => {
+  ui.form.addEventListener("submit", async e => {
     e.preventDefault();
     const text = ui.input.value.trim();
     if (!ready || busy || !text) return;
     ui.input.value = "";
     add("user", text);
     history.push({ role: "user", content: text });
-    const think = ui.think.checked;
-    cur = { el: add("assistant", ""), raw: "", stopped: false };
+    const think = ui.think.checked, useSearch = !!(RELAY && ui.search && ui.search.checked);
+    cur = { el: add("assistant", ""), raw: "", stopped: false, sources: [], note: "" };
     render(cur.el, "", true);
     setBusy(true);
-    worker.postMessage({ type: "generate", messages: [{ role: "system", content: SYSTEM }, ...history], think,
-      maxNew: think ? MAX_NEW.think : MAX_NEW.fast, maxPrompt: MAX_PROMPT });
+    let system = SYSTEM;
+    if (useSearch) {
+      cur.el.querySelector(".meta").textContent = "Searching the web…";
+      try {
+        const r = await fetch(RELAY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.results && j.results.length) cur.sources = j.results.slice(0, 5);
+        else cur.note = "Web search unavailable (" + (j.error || r.status) + "), answered without it";
+      } catch (err) { cur.note = "Web search unavailable, answered without it"; }
+      cur.el.querySelector(".meta").textContent = "";
+      if (cur.sources.length) {
+        const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+        system = SYSTEM + "\n\nToday is " + today + ". Use the web search results below to answer the question. Cite them like [1] or [2]. " +
+          "If they do not answer the question, say so briefly instead of guessing.\n\n" +
+          cur.sources.map((x, i) => "[" + (i + 1) + "] " + x.title + " (" + host(x.url) + ")\n" + x.content).join("\n\n");
+      }
+    }
+    worker.postMessage({ type: "generate", messages: [{ role: "system", content: system }, ...history], think,
+      maxNew: think ? MAX_NEW.think : MAX_NEW.fast, maxPrompt: cur.sources.length ? MAX_PROMPT + 1024 : MAX_PROMPT });
   });
+  if (ui.search) ui.search.addEventListener("change", () => { $("chat-search-note").hidden = !ui.search.checked; });
   ui.input.addEventListener("keydown", e => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ui.form.requestSubmit(); }
   });
