@@ -455,6 +455,14 @@ a.pub-vis:hover{border-color:var(--ink)}
 .sources li{margin:3px 0}
 .sources a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .sources span{color:var(--ink-2)}
+.chat-pick{border:0;border-top:1px solid var(--ink);padding:12px 0 0;margin:20px 0 18px}
+.chat-pick legend{padding:0;margin-bottom:8px}
+.chat-pick .pick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--hair);font-size:16px;line-height:1.45;cursor:pointer}
+.chat-pick .pick input{margin-top:4px;accent-color:var(--ink)}
+.chat-pick .pick b{margin-right:6px}
+.chat-pick .pick input:disabled + span{color:var(--ink-2)}
+.chat-pick em{display:block;font-style:normal;font-size:13px;color:var(--red);margin-top:2px}
+#chat-use-fast{display:block;margin-top:12px}
 
 </style>
 </head>
@@ -463,9 +471,15 @@ a.pub-vis:hover{border-color:var(--ink)}
 <main id="main" class="essay wrap chat">
   <article class="e-text">
 <h1>Chat</h1>
-<p>A small language model, Qwen3-0.6B, running entirely in your browser. Your browser downloads the model once (about 570 MB) and runs it locally, so nothing you type leaves your device unless you turn on web search.</p>
-<p class="note">It is a general-purpose 0.6-billion-parameter model, so it can be wrong, and it knows nothing about me. It works best on a recent laptop or desktop.</p>
-<button type="button" id="chat-start" class="chat-btn solid">Start the model (about 570 MB)</button>
+<p>Language models running entirely in your browser. Your browser downloads the model once and runs it locally, so nothing you type leaves your device unless you turn on web search.</p>
+<p class="note">These are general-purpose models, so they can be wrong, and they know nothing about me.</p>
+<fieldset class="chat-pick" id="chat-pick">
+  <legend class="lab">Model</legend>
+  <label class="pick"><input type="radio" name="chat-model" value="fast" id="chat-model-fast" checked><span><b>Fast</b> Qwen3-0.6B, about 570 MB. Runs on almost any device.</span></label>
+  <label class="pick"><input type="radio" name="chat-model" value="smart" id="chat-model-smart"><span><b>Smart</b> Qwen3-8B, about 5 GB. Much stronger, for laptops and desktops with 16 GB or more of memory. <em id="chat-smart-note"></em></span></label>
+</fieldset>
+<button type="button" id="chat-start" class="chat-btn solid">Start Qwen3-0.6B (about 570 MB)</button>
+<button type="button" id="chat-use-fast" class="chat-link" hidden>Use the Fast model instead</button>
 <div id="chat-load" hidden><div class="chat-bar"><span id="chat-fill"></span></div></div>
 <p id="chat-status" class="chat-status" role="status" aria-live="polite"></p>
 <div id="chat-panel" hidden>
@@ -487,72 +501,104 @@ a.pub-vis:hover{border-color:var(--ink)}
 </main>
 <footer class="foot wrap"><div class="g12"><span class="f1">Shervin Ghasemlou</span><span class="f2"><a href="mailto:shervinghasemlou@gmail.com">shervinghasemlou@gmail.com</a></span><span class="f3"><a class="foot-link" href="../">Home</a></span></div></footer>
 <script>
-// Chat page: talks to the model worker (worker.js). Nothing typed here leaves the browser.
+// Chat page. Two models, both running in the visitor's browser:
+//   Fast  = Qwen3-0.6B with transformers.js in worker.js (WebGPU, else the CPU)
+//   Smart = Qwen3-8B with WebLLM in smart-worker.js (needs WebGPU with 16-bit support)
+// Optional web search sends only the question to the search relay; the answer is still written in the browser.
 (() => {
   const $ = id => document.getElementById(id);
   const ui = {
     start: $("chat-start"), load: $("chat-load"), fill: $("chat-fill"), status: $("chat-status"), log: $("chat-log"),
     form: $("chat-form"), input: $("chat-input"), send: $("chat-send"), stop: $("chat-stop"), reset: $("chat-reset"),
     think: $("chat-think"), panel: $("chat-panel"), device: $("chat-device"), search: $("chat-search"),
+    pick: $("chat-pick"), smartRadio: $("chat-model-smart"), smartNote: $("chat-smart-note"), switchFast: $("chat-use-fast"),
   };
   const RELAY = "https://site-search-relay.vercel.app/api/search";
-  const SYSTEM = "You are a helpful, concise assistant. You are Qwen3-0.6B, a small language model running entirely in " +
-    "the user's web browser, so you can make mistakes; say so when you are unsure. Answer in the user's language.";
+  const WEBLLM = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm";
+  const MODELS = {
+    fast: { name: "Qwen3-0.6B", size: "about 570 MB", small: true },
+    smart: { name: "Qwen3-8B", size: "about 5 GB", id: "Qwen3-8B-q4f16_1-MLC", maxChars: 9000 },
+  };
+  const system = m => `You are a helpful, concise assistant. You are ${MODELS[m].name}, a ${MODELS[m].small ? "small " : ""}language model ` +
+    "running entirely in the user's web browser, so you can make mistakes; say so when you are unsure. Answer in the user's language.";
   const MAX_NEW = { fast: 512, think: 1536 }, MAX_PROMPT = 1536, STALL_MS = 60000;
-  let worker = null, plan = [], step = 0, ready = false, busy = false, history = [], cur = null, lastProgress = 0, stallTimer = 0;
+  let choice = "fast", ready = false, busy = false, history = [], cur = null;
+  let worker = null, plan = [], step = 0, lastProgress = 0, stallTimer = 0, engine = null;
   const files = new Map();
 
   const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  // minimal, safe formatting: everything is escaped first; then code blocks, inline code, bold, line breaks
-  function fmt(text) {
-    const parts = text.split("```");
-    return parts.map((p, i) => {
-      if (i % 2) return "<pre><code>" + esc(p.replace(/^[a-zA-Z0-9_+-]*\n/, "")) + "</code></pre>";
-      return esc(p).replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
-    }).join("");
+  function fmt(text) {        // escape everything first, then code blocks, inline code, bold, line breaks
+    return text.split("```").map((p, i) => i % 2
+      ? "<pre><code>" + esc(p.replace(/^[a-zA-Z0-9_+-]*\n/, "")) + "</code></pre>"
+      : esc(p).replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")).join("");
   }
-  const scroll = () => { ui.log.lastElementChild && ui.log.lastElementChild.scrollIntoView({ block: "end", behavior: "smooth" }); };
+  const scroll = () => { const l = ui.log.lastElementChild; if (l) l.scrollIntoView({ block: "end", behavior: "smooth" }); };
+  const status = t => { ui.status.textContent = t; };
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
 
   function add(role, text) {
     const el = document.createElement("div");
     el.className = "msg " + role;
-    el.innerHTML = `<p class="who">${role === "user" ? "You" : "Qwen3-0.6B"}</p><div class="body"></div><p class="meta"></p>`;
+    el.innerHTML = `<p class="who">${role === "user" ? "You" : MODELS[choice].name}</p><div class="body"></div><p class="meta"></p>`;
     el.querySelector(".body").innerHTML = fmt(text);
     ui.log.appendChild(el);
     scroll();
     return el;
   }
-  function render(el, raw, live) {
-    // Qwen3 writes <think>...</think> before the answer when thinking is on
+  function render(el, raw, live) {        // Qwen3 writes <think>...</think> before the answer when thinking is on
     let thinking = "", answer = raw;
     const open = raw.indexOf("<think>"), close = raw.indexOf("</think>");
-    if (open !== -1) {
-      thinking = raw.slice(open + 7, close === -1 ? undefined : close).trim();
-      answer = close === -1 ? "" : raw.slice(close + 8);
-    }
+    if (open !== -1) { thinking = raw.slice(open + 7, close === -1 ? undefined : close).trim(); answer = close === -1 ? "" : raw.slice(close + 8); }
     answer = answer.replace(/<\/?think>/g, "").trim();
-    const body = el.querySelector(".body");
-    body.innerHTML = (thinking ? `<details class="thinking"${live && !answer ? " open" : ""}><summary>Thinking</summary><div>${fmt(thinking)}</div></details>` : "")
+    el.querySelector(".body").innerHTML =
+      (thinking ? `<details class="thinking"${live && !answer ? " open" : ""}><summary>Thinking</summary><div>${fmt(thinking)}</div></details>` : "")
       + (answer ? fmt(answer) : (live ? '<span class="dots">…</span>' : ""));
     return answer;
   }
-
+  function addSources(el, results) {
+    const box = document.createElement("ol");
+    box.className = "sources";
+    box.innerHTML = results.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener nofollow">${esc(x.title || host(x.url))}</a> <span>${esc(host(x.url))}</span></li>`).join("");
+    el.insertBefore(box, el.querySelector(".meta"));
+  }
   function setBusy(b) {
     busy = b;
     ui.send.hidden = b; ui.stop.hidden = !b;
     ui.input.disabled = !ready; ui.send.disabled = !ready || b; ui.reset.disabled = b;
   }
-  const status = t => { ui.status.textContent = t; };
+  function becameReady(deviceText) {
+    clearInterval(stallTimer);
+    ready = true;
+    ui.load.hidden = true; ui.panel.hidden = false;
+    ui.device.textContent = deviceText;
+    status("");
+    setBusy(false);
+    ui.input.focus();
+  }
 
+  // ---------------- model picker
+  const startLabel = () => { ui.start.textContent = `Start ${MODELS[choice].name}` + (MODELS[choice].size ? ` (${MODELS[choice].size})` : ""); };
+  document.querySelectorAll('input[name="chat-model"]').forEach(r => r.addEventListener("change", () => { if (r.checked) { choice = r.value; startLabel(); } }));
+  (async () => {         // Smart needs WebGPU with 16-bit floats (WebLLM's q4f16 build)
+    let ok = false;
+    try { const a = navigator.gpu && await navigator.gpu.requestAdapter(); ok = !!(a && a.features.has("shader-f16")); } catch (e) { /* no GPU */ }
+    if (!ok && ui.smartRadio) {
+      ui.smartRadio.disabled = true;
+      if (ui.smartNote) ui.smartNote.textContent = "Not available in this browser: it needs WebGPU with 16-bit support (a recent Chrome, Edge or Safari on a laptop or desktop).";
+      if (choice === "smart") { choice = "fast"; $("chat-model-fast").checked = true; }
+    } else if (new URLSearchParams(location.search).get("model") === "smart" && ui.smartRadio) {
+      ui.smartRadio.checked = true; choice = "smart";
+    }
+    startLabel();
+  })();
+
+  // ---------------- Fast: transformers.js worker
   async function makePlan() {
     const p = [];
     if (navigator.gpu) {
       try {
         const a = await navigator.gpu.requestAdapter();
-        if (a) {
-          if (a.features && a.features.has("shader-f16")) p.push({ device: "webgpu", dtype: "q4f16" });
-          p.push({ device: "webgpu", dtype: "q4" });
-        }
+        if (a) { if (a.features && a.features.has("shader-f16")) p.push({ device: "webgpu", dtype: "q4f16" }); p.push({ device: "webgpu", dtype: "q4" }); }
       } catch (e) { /* no adapter */ }
     }
     p.push({ device: "wasm", dtype: "q8" });     // CPU: 8-bit build (618 MB) is lighter than the 4-bit one (919 MB)
@@ -562,18 +608,14 @@ a.pub-vis:hover{border-color:var(--ink)}
     if (worker) worker.terminate();
     files.clear();
     lastProgress = performance.now();
-    worker = new Worker(new URL("worker.js?v=4", location.href), { type: "module" });
-    worker.onmessage = e => onMessage(e.data);
-    worker.onerror = e => { e.preventDefault(); failed("could not start (" + (e.message || "worker error") + ")"); };
-    const cfg = plan[step];
-    ui.device.textContent = cfg.device === "webgpu" ? "Running on your GPU (WebGPU)" : "Running on your CPU (slower)";
-    worker.postMessage({ type: "load", ...cfg });
+    worker = new Worker(new URL("worker.js?v=5", location.href), { type: "module" });
+    worker.onmessage = e => onFast(e.data);
+    worker.onerror = e => { e.preventDefault(); fastFailed("could not start (" + (e.message || "worker error") + ")"); };
+    worker.postMessage({ type: "load", ...plan[step] });
     clearInterval(stallTimer);
-    stallTimer = setInterval(() => {
-      if (!ready && performance.now() - lastProgress > STALL_MS) failed("the download stopped; check your connection", true);
-    }, 5000);
+    stallTimer = setInterval(() => { if (!ready && performance.now() - lastProgress > STALL_MS) fastFailed("the download stopped; check your connection", true); }, 5000);
   }
-  function failed(why, noFallback) {
+  function fastFailed(why, noFallback) {
     clearInterval(stallTimer);
     if (ready && busy && cur) { finishTurn(null, "Something went wrong while answering (" + why + ")."); return; }
     if (!noFallback && step + 1 < plan.length) {
@@ -585,53 +627,80 @@ a.pub-vis:hover{border-color:var(--ink)}
     status("The model could not start (" + why + "). Reload the page to try again.");
     ui.load.hidden = true;
   }
-  function progress() {
-    let got = 0, total = 0;
-    for (const [l, t] of files.values()) { got += l; total += t; }
-    const frac = total ? got / total : 0;
-    ui.fill.style.width = (100 * frac).toFixed(1) + "%";
-    status(`Loading the model: ${Math.round(got / 1e6)} of ${Math.round(total / 1e6)} MB (downloaded once, then kept by your browser)`);
+  function onFast(m) {
+    if (m.type === "progress") {
+      lastProgress = performance.now();
+      files.set(m.file, [m.loaded, m.total]);
+      let got = 0, total = 0;
+      for (const [l, t] of files.values()) { got += l; total += t; }
+      ui.fill.style.width = (total ? 100 * got / total : 0).toFixed(1) + "%";
+      status(`Loading the model: ${Math.round(got / 1e6)} of ${Math.round(total / 1e6)} MB (downloaded once, then kept by your browser)`);
+    } else if (m.type === "status" && m.phase === "warming") { ui.fill.style.width = "100%"; status("Getting the model ready…"); }
+    else if (m.type === "ready") becameReady(m.device === "webgpu" ? "Qwen3-0.6B, running on your GPU (WebGPU)" : "Qwen3-0.6B, running on your CPU (slower)");
+    else if (m.type === "token") { if (cur) { cur.raw += m.text; render(cur.el, cur.raw, true); scroll(); } }
+    else if (m.type === "done") finishTurn(m);
+    else if (m.type === "error") { if (m.where === "load") fastFailed(m.message); else finishTurn(null, "Something went wrong while answering (" + m.message + ")."); }
   }
 
-  function onMessage(m) {
-    if (m.type === "progress") { lastProgress = performance.now(); files.set(m.file, [m.loaded, m.total]); progress(); }
-    else if (m.type === "status" && m.phase === "warming") { ui.fill.style.width = "100%"; status("Getting the model ready…"); }
-    else if (m.type === "ready") {
-      clearInterval(stallTimer);
-      ready = true;
-      ui.load.hidden = true; ui.panel.hidden = false;
-      status("");
-      setBusy(false);
-      ui.input.focus();
-    } else if (m.type === "token") {
-      if (!cur) return;
-      cur.raw += m.text;
-      render(cur.el, cur.raw, true);
-      scroll();
-    } else if (m.type === "done") finishTurn(m);
-    else if (m.type === "error") {
-      if (m.where === "load") failed(m.message);
-      else finishTurn(null, "Something went wrong while answering (" + m.message + ").");
+  // ---------------- Smart: WebLLM worker
+  async function startSmart() {
+    try {
+      status("Starting…");
+      const webllm = await import(WEBLLM);
+      const w = new Worker(new URL("smart-worker.js?v=5", location.href), { type: "module" });
+      engine = await webllm.CreateWebWorkerMLCEngine(w, MODELS.smart.id, {
+        initProgressCallback: r => {
+          ui.fill.style.width = (100 * (r.progress || 0)).toFixed(1) + "%";
+          const pct = Math.round(100 * (r.progress || 0));
+          status(/cache|fetch/i.test(r.text || "") && pct < 100
+            ? `Loading the model: ${pct}% (downloaded once, then kept by your browser)`
+            : "Getting the model ready…");
+        },
+      });
+      becameReady("Qwen3-8B, running on your GPU (WebGPU)");
+    } catch (e) {
+      ui.load.hidden = true;
+      status("Qwen3-8B could not start here (" + String((e && e.message) || e).slice(0, 160) + ").");
+      ui.switchFast.hidden = false;
+    }
+  }
+  function trimForSmart(msgs) {      // the 8B build has a 4,096-token window: keep the system prompt and the newest turns
+    const out = msgs.slice(), size = a => a.reduce((n, m) => n + m.content.length, 0);
+    while (out.length > 2 && size(out) > MODELS.smart.maxChars) out.splice(1, 2);
+    return { msgs: out, dropped: msgs.length - out.length };
+  }
+  async function runSmart(messages, think) {
+    const { msgs, dropped } = trimForSmart(messages);
+    const t0 = performance.now();
+    let usage = null;
+    try {
+      const stream = await engine.chat.completions.create({
+        messages: msgs, stream: true, stream_options: { include_usage: true },
+        temperature: think ? 0.6 : 0.7, top_p: think ? 0.95 : 0.8, max_tokens: think ? 1200 : 640,
+        extra_body: { enable_thinking: !!think },
+      });
+      for await (const chunk of stream) {
+        const d = chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content;
+        if (d && cur) { cur.raw += d; render(cur.el, cur.raw, true); scroll(); }
+        if (chunk.usage) usage = chunk.usage;
+      }
+      const ex = (usage && usage.extra) || {};
+      finishTurn({ tokens: usage ? usage.completion_tokens : 0, seconds: (performance.now() - t0) / 1000,
+        rate: ex.decode_tokens_per_s, dropped });
+    } catch (e) {
+      finishTurn(null, "Something went wrong while answering (" + String((e && e.message) || e).slice(0, 160) + ").");
     }
   }
 
-  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
-  function addSources(el, results) {
-    const box = document.createElement("ol");
-    box.className = "sources";
-    box.innerHTML = results.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener nofollow">${esc(x.title || host(x.url))}</a> <span>${esc(host(x.url))}</span></li>`).join("");
-    el.insertBefore(box, el.querySelector(".meta"));
-  }
-
+  // ---------------- one turn
   function finishTurn(stats, error) {
     if (!cur) { setBusy(false); return; }
     const answer = render(cur.el, cur.raw, false);
     const meta = cur.el.querySelector(".meta");
     if (error) meta.textContent = error;
     else if (stats) {
-      const rate = stats.seconds > 0 ? (stats.tokens / stats.seconds).toFixed(1) : "?";
-      meta.textContent = `${stats.tokens} tokens · ${rate} tokens/s` + (cur.stopped ? " · stopped" : "") +
-        (stats.dropped ? " · oldest messages left out to fit" : "");
+      const rate = stats.rate ? Number(stats.rate).toFixed(1) : (stats.seconds > 0 ? (stats.tokens / stats.seconds).toFixed(1) : "?");
+      meta.textContent = `${stats.tokens} tokens · ${rate} tokens/s` + (cur.stopped ? " · stopped" : "") + (stats.dropped ? " · oldest messages left out to fit" : "");
     }
     if (cur.sources && cur.sources.length && answer) addSources(cur.el, cur.sources);
     if (cur.note) meta.textContent = cur.note + (meta.textContent ? " · " + meta.textContent : "");
@@ -644,12 +713,16 @@ a.pub-vis:hover{border-color:var(--ink)}
 
   ui.start.addEventListener("click", async () => {
     ui.start.hidden = true;
+    ui.pick.hidden = true;
     ui.load.hidden = false;
+    if (choice === "smart") { startSmart(); return; }
     status("Starting…");
     plan = await makePlan();
     step = 0;
     spawn();
   });
+  ui.switchFast.addEventListener("click", () => { location.href = location.pathname + "?model=fast"; });
+
   ui.form.addEventListener("submit", async e => {
     e.preventDefault();
     const text = ui.input.value.trim();
@@ -661,7 +734,7 @@ a.pub-vis:hover{border-color:var(--ink)}
     cur = { el: add("assistant", ""), raw: "", stopped: false, sources: [], note: "" };
     render(cur.el, "", true);
     setBusy(true);
-    let system = SYSTEM;
+    let sys = system(choice);
     if (useSearch) {
       cur.el.querySelector(".meta").textContent = "Searching the web…";
       try {
@@ -673,20 +746,24 @@ a.pub-vis:hover{border-color:var(--ink)}
       cur.el.querySelector(".meta").textContent = "";
       if (cur.sources.length) {
         const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-        system = SYSTEM + "\n\nToday is " + today + ". Use the web search results below to answer the question. Cite them like [1] or [2]. " +
+        sys += "\n\nToday is " + today + ". Use the web search results below to answer the question. Cite them like [1] or [2]. " +
           "If they do not answer the question, say so briefly instead of guessing.\n\n" +
           cur.sources.map((x, i) => "[" + (i + 1) + "] " + x.title + " (" + host(x.url) + ")\n" + x.content).join("\n\n");
       }
     }
-    worker.postMessage({ type: "generate", messages: [{ role: "system", content: system }, ...history], think,
-      maxNew: think ? MAX_NEW.think : MAX_NEW.fast, maxPrompt: cur.sources.length ? MAX_PROMPT + 1024 : MAX_PROMPT });
+    const messages = [{ role: "system", content: sys }, ...history];
+    if (choice === "smart") { runSmart(messages, think); return; }
+    worker.postMessage({ type: "generate", messages, think, maxNew: think ? MAX_NEW.think : MAX_NEW.fast,
+      maxPrompt: cur.sources.length ? MAX_PROMPT + 1024 : MAX_PROMPT });
   });
-  if (ui.search) ui.search.addEventListener("change", () => { $("chat-search-note").hidden = !ui.search.checked; });
-  ui.input.addEventListener("keydown", e => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ui.form.requestSubmit(); }
+  ui.input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ui.form.requestSubmit(); } });
+  ui.stop.addEventListener("click", () => {
+    if (!cur) return;
+    cur.stopped = true;
+    if (choice === "smart" && engine) engine.interruptGenerate(); else worker.postMessage({ type: "stop" });
   });
-  ui.stop.addEventListener("click", () => { if (cur) { cur.stopped = true; worker.postMessage({ type: "stop" }); } });
   ui.reset.addEventListener("click", () => { if (busy) return; history = []; ui.log.innerHTML = ""; ui.input.focus(); });
+  if (ui.search) ui.search.addEventListener("change", () => { $("chat-search-note").hidden = !ui.search.checked; });
 })();
 
 </script>
