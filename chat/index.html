@@ -476,7 +476,7 @@ a.pub-vis:hover{border-color:var(--ink)}
 <fieldset class="chat-pick" id="chat-pick">
   <legend class="lab">Model</legend>
   <label class="pick"><input type="radio" name="chat-model" value="fast" id="chat-model-fast" checked><span><b>Fast</b> Qwen3-0.6B, about 570 MB. Runs on almost any device.</span></label>
-  <label class="pick"><input type="radio" name="chat-model" value="smart" id="chat-model-smart"><span><b>Smart</b> Qwen3-8B, about 5 GB. Much stronger, for laptops and desktops with 16 GB or more of memory. <em id="chat-smart-note"></em></span></label>
+  <label class="pick"><input type="radio" name="chat-model" value="smart" id="chat-model-smart"><span><b>Smart</b> Qwen3-8B, about 4.6 GB. Much stronger, for laptops and desktops with 16 GB or more of memory. <em id="chat-smart-note"></em></span></label>
 </fieldset>
 <button type="button" id="chat-start" class="chat-btn solid">Start Qwen3-0.6B (about 570 MB)</button>
 <button type="button" id="chat-use-fast" class="chat-link" hidden>Use the Fast model instead</button>
@@ -517,7 +517,7 @@ a.pub-vis:hover{border-color:var(--ink)}
   const WEBLLM = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm";
   const MODELS = {
     fast: { name: "Qwen3-0.6B", size: "about 570 MB", small: true },
-    smart: { name: "Qwen3-8B", size: "about 5 GB", id: "Qwen3-8B-q4f16_1-MLC", maxChars: 9000 },
+    smart: { name: "Qwen3-8B", size: "about 4.6 GB", id: "Qwen3-8B-q4f16_1-MLC", maxChars: 9000 },
   };
   const system = m => `You are a helpful, concise assistant. You are ${MODELS[m].name}, a ${MODELS[m].small ? "small " : ""}language model ` +
     "running entirely in the user's web browser, so you can make mistakes; say so when you are unsure. Answer in the user's language.";
