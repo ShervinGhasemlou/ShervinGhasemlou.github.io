@@ -406,12 +406,13 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
   gap:clamp(14px,2.4vh,26px);padding:clamp(24px,5vh,56px) 16px}
 
 /* dialed number: four glowing tubes */
-.tubes{display:flex;gap:clamp(8px,2vw,16px);justify-content:center}
-.tube{width:clamp(50px,12vw,66px);height:clamp(74px,17vw,96px);border-radius:32px 32px 9px 9px;display:grid;place-items:center;
+.tubes{display:flex;gap:clamp(10px,2.4vw,20px);justify-content:center;--tw:clamp(24px,6.4vw,46px)}
+.tubes .grp{display:flex;gap:clamp(3px,.8vw,7px)}
+.tube{width:var(--tw);height:calc(var(--tw) * 1.45);border-radius:calc(var(--tw) * .5) calc(var(--tw) * .5) 6px 6px;display:grid;place-items:center;
   background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.012) 38%,rgba(0,0,0,.4)),#120d09;
-  border:1px solid #30281f;box-shadow:inset 0 0 20px rgba(0,0,0,.85),inset 0 -6px 12px rgba(255,120,30,.04),0 8px 20px rgba(0,0,0,.55);
-  font:300 clamp(40px,10vw,58px)/1 var(--tube);color:rgba(255,150,70,.075);transition:color .3s,text-shadow .3s}
-.tube.lit{color:#ffc38a;text-shadow:0 0 5px #ff9a40,0 0 14px #ff7410,0 0 30px rgba(255,96,0,.65)}
+  border:1px solid #30281f;box-shadow:inset 0 0 14px rgba(0,0,0,.85),inset 0 -5px 10px rgba(255,120,30,.04),0 6px 16px rgba(0,0,0,.55);
+  font:300 calc(var(--tw) * .86)/1 var(--tube);color:rgba(255,150,70,.075);transition:color .3s,text-shadow .3s}
+.tube.lit{color:#ffc38a;text-shadow:0 0 4px #ff9a40,0 0 11px #ff7410,0 0 24px rgba(255,96,0,.65)}
 .tubes.won .tube.lit{color:#c9ffd9;text-shadow:0 0 5px #4ade80,0 0 14px #22c55e,0 0 30px rgba(34,197,94,.65)}
 
 /* clear and connect: round bakelite buttons with icons */
@@ -437,8 +438,9 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 
 /* attempts: right digits glow green, wrong ones red; bulbs for the tries left */
 .attempts{display:flex;flex-direction:column;align-items:center;gap:10px}
-.try{display:flex;gap:clamp(6px,1.6vw,12px)}
-.lamp{width:clamp(34px,8.5vw,44px);height:clamp(34px,8.5vw,44px);border-radius:50%;display:grid;place-items:center;font:600 clamp(17px,4vw,21px)/1 var(--tube);text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.try{display:flex;gap:clamp(3px,.8vw,7px)}
+.try .gap{width:clamp(5px,1.6vw,13px)}
+.lamp{width:clamp(22px,6vw,34px);height:clamp(22px,6vw,34px);border-radius:50%;display:grid;place-items:center;font:600 clamp(12px,3.2vw,17px)/1 var(--tube);text-shadow:0 1px 2px rgba(0,0,0,.55)}
 .lamp.ok{color:#effff4;background:radial-gradient(circle at 38% 32%,#a6ffc8 0%,#22c55e 42%,#0e5a2a 82%,#06240f 100%);box-shadow:0 0 16px rgba(62,224,122,.62),inset 0 -4px 8px rgba(0,0,0,.35)}
 .lamp.no{color:#fff1ef;background:radial-gradient(circle at 38% 32%,#ffb3ab 0%,#ef4444 42%,#7f1610 82%,#2e0605 100%);box-shadow:0 0 16px rgba(255,80,68,.58),inset 0 -4px 8px rgba(0,0,0,.35)}
 .lamp.unk{background:radial-gradient(circle at 38% 32%,#4a4236,#1d1913 70%);box-shadow:inset 0 -4px 8px rgba(0,0,0,.45)}
@@ -460,8 +462,8 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 </style>
 </head>
 <body class="t-swiss t-guess">
-<main id="main" class="exchange" aria-label="Guess the four-digit number on the rotary dial. You get 2026 tries; after each, the digits you got right light green and the wrong ones red.">
-<div class="tubes" id="tubes" role="status" aria-label="Nothing dialed yet"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></div>
+<main id="main" class="exchange" aria-label="Guess the ten-digit phone number on the rotary dial. You get 2026 tries; after each, the digits you got right light green and the wrong ones red.">
+<div class="tubes" id="tubes" role="status" aria-label="Nothing dialed yet"><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span></div>
 <div class="controls"><button type="button" class="ex-icon" id="dial-clear" aria-label="Clear the last digit" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button><button type="button" class="ex-icon call" id="dial-call" aria-label="Connect" disabled><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M5.2 3.3c1.3-.9 3.1-.4 3.6 1.1l.9 2.6c.3.8 0 1.7-.7 2.1l-1.3.8c1.1 2.6 3 4.5 5.6 5.6l.8-1.3c.4-.7 1.3-1 2.1-.7l2.6.9c1.5.5 2 2.3 1.1 3.6l-.6.9c-1 1.4-2.9 2-4.6 1.4C10 18.6 5.4 14 3.7 9.3c-.6-1.7 0-3.6 1.4-4.6z"/></svg></button></div>
 <div class="dial-wrap" id="dial"></div>
 <p class="sr-only" id="guess-out" aria-live="polite"></p>
@@ -476,7 +478,8 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 // (the database rules allow at most 2026 per browser), then each digit is checked on the server. The rules
 // answer only for the digits of this browser's latest recorded try, so nothing can be probed without spending a try.
 (() => {
-  const P = "shervinghasemlou-stats", K = "AIzaSyBoZ_ozbv0KQk9PmcA2OtZZX2OEjMkGTa0", MAX = 2026, LEN = 4;
+  const P = "shervinghasemlou-stats", K = "AIzaSyBoZ_ozbv0KQk9PmcA2OtZZX2OEjMkGTa0", MAX = 2026, LEN = 10;   // a phone number: 3-3-4
+  const GROUP_END = new Set([2, 5]);       // a small gap after these digits, as in (206) 676-7731
   const DB = "projects/" + P + "/databases/(default)/documents";
   const FS = "https://firestore.googleapis.com/v1/" + DB;
   const $ = id => document.getElementById(id);
@@ -539,9 +542,9 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     rows.slice(-SHOWN).reverse().forEach((r, k) => {
       const right = r.ok.filter(Boolean).length, n = earlier + rows.length - k;
       html.push(`<div class="try" role="img" aria-label="Try ${n}: ${r.g.split("").join(" ")}, ${right} of ${LEN} right">` +
-        r.g.split("").map((d, j) => `<span class="lamp ${r.ok[j] ? "ok" : "no"}">${d}</span>`).join("") + "</div>");
+        r.g.split("").map((d, j) => `<span class="lamp ${r.ok[j] ? "ok" : "no"}">${d}</span>` + (GROUP_END.has(j) ? '<span class="gap"></span>' : "")).join("") + "</div>");
     });
-    if (earlier && rows.length < SHOWN) html.push(`<div class="try" role="img" aria-label="Earlier tries">${'<span class="lamp unk"></span>'.repeat(LEN)}</div>`);
+    if (earlier && rows.length < SHOWN) html.push(`<div class="try" role="img" aria-label="Earlier tries">${Array.from({ length: LEN }, (_, j) => '<span class="lamp unk"></span>' + (GROUP_END.has(j) ? '<span class="gap"></span>' : "")).join("")}</div>`);
     ui.rows.innerHTML = html.join("");
     ui.tubeBox.classList.toggle("won", won);
   }
@@ -633,7 +636,7 @@ ${CARD ? `<text x="200" y="207" text-anchor="middle" font-family="'American Type
     if (digits.length >= LEN) return;
     digits.push(d);
     drawTubes();
-    say(digits.length === LEN ? "Four digits dialed. Connect to try them." : "Dialed " + digits.join(" "), "");
+    say(digits.length === LEN ? "All ten digits dialed. Connect to try them." : "Dialed " + digits.join(" "), "");
   }
   // a click, a tap, or Enter on a focused number plays the dial: it turns to the stop, springs back, and the
   // digit counts once the dial is at rest. Clicks made while it turns are queued, like keys.
@@ -702,7 +705,7 @@ ${CARD ? `<text x="200" y="207" text-anchor="middle" font-family="'American Type
   if (auth.get()) session().then(async s => {
     usedN = await used(s);
     const h = hist.get();
-    rows = h && h.uid === s.uid ? h.rows : [];
+    rows = h && h.uid === s.uid ? h.rows.filter(r => r.g && r.g.length === LEN) : [];      // tries from the 4-digit game are not shown
     won = rows.length > 0 && rows[rows.length - 1].ok.every(Boolean);
     drawTries();
     if (won) { digits = rows[rows.length - 1].g.split("").map(Number); say("Connected. You already found it.", "win"); lock(); }
