@@ -523,7 +523,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 
   // ---------------- state and drawing
   let digits = [], usedN = 0, rows = [], locked = false, busy = false, won = false, animating = false, queue = [];
-  const say = (t, cls) => { ui.out.textContent = t; ui.out.className = "ex-status" + (cls ? " " + cls : ""); };
+  const say = t => { ui.out.textContent = t; };          // for screen readers only: the page itself shows no words
   function drawTubes() {
     ui.tubes.forEach((t, i) => { t.textContent = i < digits.length ? String(digits[i]) : "0"; t.classList.toggle("lit", i < digits.length); });
     ui.tubeBox.setAttribute("aria-label", digits.length ? "Dialed " + digits.join(" ") : "Nothing dialed yet");
