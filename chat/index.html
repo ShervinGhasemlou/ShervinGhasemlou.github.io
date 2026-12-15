@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Laazh | Shervin Ghasemlou</title>
-<meta name="description" content="Laazh, an AI assistant that runs entirely in your browser, with adjustable thinking, web search and images.">
+<title>Lawje | Shervin Ghasemlou</title>
+<meta name="description" content="Lawje, an AI assistant that runs entirely in your browser, with adjustable thinking, web search and images.">
 <link rel="canonical" href="https://shervinghasemlou.com/chat/">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -454,14 +454,6 @@ a.pub-vis:hover{border-color:var(--ink)}
 .sources li{margin:3px 0}
 .sources a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .sources span{color:var(--ink-2)}
-.chat-pick{border:0;border-top:1px solid var(--ink);padding:12px 0 0;margin:20px 0 18px}
-.chat-pick legend{padding:0;margin-bottom:8px}
-.chat-pick .pick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--hair);font-size:16px;line-height:1.45;cursor:pointer}
-.chat-pick .pick input{margin-top:4px;accent-color:var(--ink)}
-.chat-pick .pick b{margin-right:6px}
-.chat-pick .pick input:disabled + span{color:var(--ink-2)}
-.chat-pick em{display:block;font-style:normal;font-size:13px;color:var(--red);margin-top:2px}
-#chat-use-fast{display:block;margin-top:12px}
 /* knobs: Thinking and Search (0 = off, 1 to 10), Multimodal switch */
 .knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 28px;align-items:center}
 .knob{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);cursor:pointer;min-height:28px}
@@ -484,6 +476,14 @@ a.pub-vis:hover{border-color:var(--ink)}
 .chat-form textarea{margin-top:10px}
 .msg .pics{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
 .msg .pics img{display:block;max-height:160px;max-width:min(100%,240px);border:1px solid var(--hair)}
+/* version dropdown: always visible, switchable mid-conversation */
+.chat-pick{border-top:1px solid var(--ink);padding:12px 0 0;margin:20px 0 18px}
+.chat-pick .lab{display:block;margin:0 0 8px}
+.chat-select{font:inherit;font-size:16px;font-weight:700;height:48px;width:min(100%,340px);padding:0 44px 0 14px;border:1px solid var(--ink);border-radius:0;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23111' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 16px center;-webkit-appearance:none;appearance:none;cursor:pointer}
+.chat-select:hover{border-color:var(--red)}
+.chat-select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.chat-select:disabled{opacity:.55;cursor:default;border-color:var(--ink)}
+.pick-note{font-size:15px;line-height:1.45;color:var(--ink-2);margin:8px 0 0;max-width:60ch}
 
 </style>
 </head>
@@ -491,16 +491,18 @@ a.pub-vis:hover{border-color:var(--ink)}
 <header class="top wrap"><div class="g12"><a class="brand" href="../">Shervin Ghasemlou</a><nav class="nav" aria-label="Site"><a class="nav-key" href="../">Home</a></nav></div></header>
 <main id="main" class="essay wrap chat">
   <article class="e-text">
-<h1>Laazh</h1>
-<p>Laazh is an AI assistant that runs entirely in your browser. Your browser downloads it once and runs it on your device, so nothing you type leaves it unless you turn on web search.</p>
-<p class="note">Laazh is a general-purpose model, so it can be wrong, and it knows nothing about me.</p>
-<fieldset class="chat-pick" id="chat-pick">
-  <legend class="lab">Version</legend>
-  <label class="pick"><input type="radio" name="chat-model" value="fast" id="chat-model-fast" checked><span><b>Fast</b> about 0.8 GB. Reads text and images. For most laptops and desktops.</span></label>
-  <label class="pick"><input type="radio" name="chat-model" value="smart" id="chat-model-smart"><span><b>Smart</b> about 5 GB. Much stronger, for laptops and desktops with 16 GB or more of memory. Reading images loads a second model (about 3.5 GB more).</span></label>
-</fieldset>
-<button type="button" id="chat-start" class="chat-btn solid">Start Laazh Fast (about 0.8 GB)</button>
-<button type="button" id="chat-use-fast" class="chat-link" hidden>Use Laazh Fast instead</button>
+<h1>Lawje</h1>
+<p>Lawje is an AI assistant that runs entirely in your browser. Your browser downloads it once and runs it on your device, so nothing you type leaves it unless you turn on web search.</p>
+<p class="note">Lawje is a general-purpose model, so it can be wrong, and it knows nothing about me.</p>
+<div class="chat-pick" id="chat-pick">
+  <label class="lab" for="chat-model">Version</label>
+  <select id="chat-model" class="chat-select">
+    <option value="fast" data-note="Reads text and images. For most laptops and desktops. You can switch at any time; the conversation carries over.">Lawje Fast · about 0.8 GB</option>
+    <option value="smart" data-note="Much stronger, for laptops and desktops with 16 GB or more of memory. Reading images loads a second model (about 3.5 GB more). You can switch at any time; the conversation carries over.">Lawje Smart · about 5 GB</option>
+  </select>
+  <p class="pick-note" id="chat-model-note">Reads text and images. For most laptops and desktops. You can switch at any time; the conversation carries over.</p>
+</div>
+<button type="button" id="chat-start" class="chat-btn solid">Start Lawje Fast (about 0.8 GB)</button>
 <div id="chat-load" hidden><div class="chat-bar"><span id="chat-fill"></span></div></div>
 <p id="chat-status" class="chat-status" role="status" aria-live="polite"></p>
 <div id="chat-panel" hidden>
@@ -524,17 +526,18 @@ a.pub-vis:hover{border-color:var(--ink)}
       <button type="button" id="chat-attach" class="chat-btn" hidden>Add image</button>
       <button type="button" id="chat-reset" class="chat-link">New chat</button>
     </div>
-    <p class="chat-device" id="chat-search-note" hidden>Search is on: your search queries are sent to a search service (Tavily) through my relay, and the results are given to Laazh. The answer is still written in your browser.</p>
+    <p class="chat-device" id="chat-search-note" hidden>Search is on: your search queries are sent to a search service (Tavily) through my relay, and the results are given to Lawje. The answer is still written in your browser.</p>
   </form>
 </div>
   </article>
 </main>
 <footer class="foot wrap"><div class="g12"><span class="f1">Shervin Ghasemlou</span><span class="f2"><a href="mailto:shervinghasemlou@gmail.com">shervinghasemlou@gmail.com</a></span><span class="f3"><a class="foot-link" href="../">Home</a></span></div></footer>
 <script>
-// Laazh, an assistant that runs entirely in the visitor's browser.
+// Lawje, an assistant that runs entirely in the visitor's browser.
 //   Fast  = a small multimodal model (text and images): transformers.js in worker.js
 //   Smart = a larger text model: WebLLM in smart-worker.js. With Multimodal on, a mid-size multimodal model is loaded
 //           in a second worker.js and answers the turns that include images.
+// The version can be switched at any time; the conversation carries over and each model gets all of it.
 // Knobs: Thinking 0-10 (0 = off, then a growing thinking budget), Search 0-10 (0 = off, then deeper web search),
 // Multimodal on/off. Web search sends only search queries to the relay; the answer is still written in the browser.
 (() => {
@@ -542,18 +545,19 @@ a.pub-vis:hover{border-color:var(--ink)}
   const ui = {
     start: $("chat-start"), load: $("chat-load"), fill: $("chat-fill"), status: $("chat-status"), log: $("chat-log"),
     form: $("chat-form"), input: $("chat-input"), send: $("chat-send"), stop: $("chat-stop"), reset: $("chat-reset"),
-    panel: $("chat-panel"), device: $("chat-device"), pick: $("chat-pick"), smartRadio: $("chat-model-smart"),
-    useFast: $("chat-use-fast"), think: $("chat-think"), thinkVal: $("chat-think-val"), search: $("chat-search"),
+    panel: $("chat-panel"), device: $("chat-device"), model: $("chat-model"), modelNote: $("chat-model-note"),
+    think: $("chat-think"), thinkVal: $("chat-think-val"), search: $("chat-search"),
     searchVal: $("chat-search-val"), mm: $("chat-mm"), hint: $("chat-hint"), mmStatus: $("chat-mm-status"),
     attach: $("chat-attach"), file: $("chat-file"), tray: $("chat-images"), searchNote: $("chat-search-note"),
   };
   const RELAY = "https://site-search-relay.vercel.app/api/search";
   const WEBLLM = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm";
   const DTYPE = { embed_tokens: "q4f16", vision_encoder: "fp16", decoder_model_merged: "q4f16" };
+  // srcChars: search text per turn (the small model gets confused by long sources); histChars: room for the conversation
   const M = {
-    fast: { label: "Laazh Fast", size: "about 0.8 GB", id: "onnx-community/Qwen3.5-0.8B-ONNX-OPT", rev: "9a4c21d8f724176b0a7edaaed36303044451886e", maxNew: 768, maxChars: 16000 },   // the small model gets confused by long sources
-    smart: { label: "Laazh Smart", size: "about 5 GB", id: "Qwen3.5-9B-q4f16_1-MLC", ctx: 16384, maxNew: 1536 },
-    vision: { label: "Laazh Smart", size: "about 3.5 GB", id: "onnx-community/Qwen3.5-4B-ONNX-OPT", rev: "bb072268d0912bdc5cf4f41c8c6f53a03fd68624", maxNew: 1536, maxChars: 24000 },
+    fast: { label: "Lawje Fast", size: "about 0.8 GB", id: "onnx-community/Qwen3.5-0.8B-ONNX-OPT", rev: "9a4c21d8f724176b0a7edaaed36303044451886e", maxNew: 768, srcChars: 9600, histChars: 120000 },
+    smart: { label: "Lawje Smart", size: "about 5 GB", id: "Qwen3.5-9B-q4f16_1-MLC", ctx: 32768, maxNew: 1536, srcChars: 20000 },
+    vision: { label: "Lawje Smart", size: "about 3.5 GB", id: "onnx-community/Qwen3.5-4B-ONNX-OPT", rev: "bb072268d0912bdc5cf4f41c8c6f53a03fd68624", maxNew: 1536, srcChars: 14400, histChars: 100000 },
   };
   const THINK = [0, 128, 256, 384, 512, 768, 1024, 1536, 2048, 3072, 4096];      // thinking budget (tokens) per level
   const SEARCH = ["", "a quick search, 3 sources", "a quick search, 5 sources", "a quick search, 6 sources, the top page in full",
@@ -561,29 +565,37 @@ a.pub-vis:hover{border-color:var(--ink)}
     "2 deep searches, 8 sources, the top 2 pages in full", "3 deep searches, 10 sources, the top 3 pages in full",
     "4 deep searches, 12 sources, the top 3 pages in full", "5 deep searches, 15 sources, the top 4 pages in full"];
   const FORCE = "\n\nConsidering the limited time, I have to give the solution based on the thinking directly now.\n</think>\n\n";
-  // Fast is a small model: a long persona prompt makes it introduce itself every turn and ignore images, so it gets
-  // the short one. Plain identity questions get a fixed reply (small models often name their maker, or invent one).
-  const BASE = "You are Laazh, the AI assistant on Shervin Ghasemlou's website, running in the user's browser. " +
-    "Do not introduce yourself unless asked. If asked who you are, what model you are, or who made you, say you are Laazh, " +
+  // Fast is a small model: a long persona prompt makes it introduce itself every turn, ignore images and forget what
+  // the user said, so it gets a short one. Plain identity questions get a fixed reply (small models often name their
+  // maker, or invent one), for both versions.
+  const BASE = "You are Lawje, the AI assistant on Shervin Ghasemlou's website, running in the user's browser. " +
+    "Do not introduce yourself unless asked. If asked who you are, what model you are, or who made you, say you are Lawje, " +
     "the AI assistant on Shervin Ghasemlou's website, running in the browser, and do not name or guess the model or company behind you. " +
     "Be concise and answer in the user's language.";
-  const SYS = { fast: BASE, full: BASE + " You know nothing about Shervin beyond what the user or search results tell you. Say so when you are unsure." };
+  const SYS = {
+    fast: "You are Lawje, a helpful assistant on Shervin Ghasemlou's website. Use everything said earlier in this conversation. " +
+      "Be concise and answer in the user's language.",
+    full: BASE + " Use everything said earlier in this conversation. You know nothing about Shervin beyond what the user or search results tell you. Say so when you are unsure.",
+  };
   const IDENTITY = new RegExp(["\\bwho\\s+(are|r)\\s+(you|u)\\b", "\\b(what|which)('?s|\\s+is)?\\s+your\\s+(name|model)\\b",
     "\\b(what|which)\\s+(ai\\s+)?(model|llm|language model)\\s+(are|r)\\s+(you|u)\\b",
     "\\bare\\s+(you|u)\\s+(chat\\s*gpt|gpt|qwen|claude|llama|gemini|deepseek|mistral|grok|copilot)",
     "\\bwho\\s+(made|created|built|trained|developed|owns|makes)\\s+(you|u)\\b", "\\b(company|lab)\\b.*\\b(made|trained|built|created|developed)\\s+(you|u)\\b",
     "\\b(are|r)\\s+(you|u)\\s+(based on|built on|powered by|running on)\\b", "\\byour\\s+(underlying|base)\\s+model\\b", "(تو|شما)\\s*(کی|چه کسی)\\s*(هستی|هستید)", "اسم(ت| شما)", "چه\\s*مدلی"].join("|"), "i");
-  const ABOUT = "I'm Laazh, the AI assistant on Shervin Ghasemlou's website. I run entirely in your browser, so what you type stays on your device " +
+  const ABOUT = "I'm Lawje, the AI assistant on Shervin Ghasemlou's website. I run entirely in your browser, so what you type stays on your device " +
     "(with Search on, only the search queries go out). I can be wrong, and I know nothing about Shervin beyond what you or a search tell me.";
-  const MAX_IMAGES = 4, IMG_SIDE = 1024, STALL_MS = 90000;
+  // a short message that leans on the previous one ("and who came second?") is searched together with it
+  const FOLLOW = /^(and|but|also|so|then|what about|how about)\b|\b(he|she|they|it|its|his|her|hers|their|them|him|that|those|these|there|second|third|other|same|former|latter)\b/i;
+  const MAX_IMAGES = 4, CTX_IMAGES = 8, IMG_SIDE = 1024, STALL_MS = 90000;
 
   const S = { think: 0, search: 0, mm: false };       // knob settings, remembered in this browser only
-  try { Object.assign(S, JSON.parse(localStorage.getItem("laazh") || "{}")); } catch (e) { /* private mode */ }
-  const save = () => { try { localStorage.setItem("laazh", JSON.stringify(S)); } catch (e) { /* private mode */ } };
+  try { Object.assign(S, JSON.parse(localStorage.getItem("lawje") || "{}")); } catch (e) { /* private mode */ }
+  const save = () => { try { localStorage.setItem("lawje", JSON.stringify(S)); } catch (e) { /* private mode */ } };
 
-  let choice = "fast", gpuOK = null, ready = false, busy = false, history = [], cur = null, pending = [];
+  let choice = "fast", gpuOK = null, started = false, ready = false, busy = false, loadingNow = "";
+  let history = [], cur = null, pending = [];
   let fastW = null, visionW = null, engine = null, vision = "off", reqId = 0;
-  const waits = new Map();
+  const loaded = { fast: false, smart: false }, waits = new Map();
 
   const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function fmt(text) {        // escape everything first, then code blocks, inline code, bold, line breaks
@@ -598,10 +610,10 @@ a.pub-vis:hover{border-color:var(--ink)}
   const size = b => b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.round(b / 1e6) + " MB";
 
   // ---------------- messages
-  function add(role, text, pics) {
+  function add(role, text, pics, who) {
     const el = document.createElement("div");
     el.className = "msg " + role;
-    el.innerHTML = `<p class="who">${role === "user" ? "You" : "Laazh"}</p>` + (pics && pics.length ? '<div class="pics"></div>' : "") +
+    el.innerHTML = `<p class="who">${esc(role === "user" ? "You" : who || "Lawje")}</p>` + (pics && pics.length ? '<div class="pics"></div>' : "") +
       '<div class="body"></div><p class="meta"></p>';
     if (pics && pics.length) el.querySelector(".pics").append(...pics.map(p => { const i = new Image(); i.src = p.url; i.alt = "Your image"; return i; }));
     el.querySelector(".body").innerHTML = fmt(text);
@@ -640,23 +652,30 @@ a.pub-vis:hover{border-color:var(--ink)}
     busy = b;
     ui.send.hidden = b; ui.stop.hidden = !b;
     ui.input.disabled = !ready; ui.send.disabled = !ready || b; ui.reset.disabled = b;
+    ui.model.disabled = !gpuOK || b || !!loadingNow;      // the version can change any time except mid-answer or mid-load
   }
 
   // ---------------- version picker (both versions need WebGPU with 16-bit support)
+  const describe = () => { ui.modelNote.textContent = ui.model.selectedOptions[0].dataset.note || ""; };
   const startLabel = () => { ui.start.textContent = `Start ${M[choice].label} (${M[choice].size})`; };
-  document.querySelectorAll('input[name="chat-model"]').forEach(r => r.addEventListener("change", () => { if (r.checked) { choice = r.value; startLabel(); } }));
+  ui.model.addEventListener("change", () => {
+    if (busy || loadingNow) { ui.model.value = choice; return; }
+    choice = ui.model.value;
+    describe(); startLabel();
+    if (started) use(choice);
+  });
   const gpuCheck = (async () => {
     try { const a = navigator.gpu && await navigator.gpu.requestAdapter(); gpuOK = !!(a && a.features.has("shader-f16")); } catch (e) { gpuOK = false; }
     if (!gpuOK) {
       ui.start.disabled = true;
-      status("Laazh needs WebGPU with 16-bit support, which this browser does not offer. Try a recent Chrome, Edge or Safari on a laptop or desktop.");
-    } else if (new URLSearchParams(location.search).get("model") === "smart") { ui.smartRadio.checked = true; choice = "smart"; }
-    startLabel();
+      status("Lawje needs WebGPU with 16-bit support, which this browser does not offer. Try a recent Chrome, Edge or Safari on a laptop or desktop.");
+    } else if (new URLSearchParams(location.search).get("model") === "smart") { ui.model.value = "smart"; choice = "smart"; }
+    describe(); startLabel(); setBusy(false);
   })();
 
   // ---------------- transformers.js workers (Fast, and Smart's image reader)
   function tjsWorker(m, onProgress, onReady, onFail) {
-    const w = new Worker(new URL("worker.js?v=6", location.href), { type: "module" });
+    const w = new Worker(new URL("worker.js?v=7", location.href), { type: "module" });
     const files = new Map();
     let last = performance.now(), done = false;
     const fail = why => { if (done) return; done = true; clearInterval(timer); w.terminate(); onFail(why); };
@@ -697,27 +716,28 @@ a.pub-vis:hover{border-color:var(--ink)}
     setTimeout(() => { if (waits.has(id)) { waits.delete(id); resolve(""); } }, 30000);
   });
   function loading(got, total) {
-    if (got < 0) { ui.fill.style.width = "100%"; status("Getting Laazh ready…"); return; }
+    const name = M[loadingNow || choice].label;
+    if (got < 0) { ui.fill.style.width = "100%"; status(`Getting ${name} ready…`); return; }
     ui.fill.style.width = (total ? 100 * got / total : 0).toFixed(1) + "%";
-    status(`Loading Laazh: ${size(got)} of ${size(total)} (downloaded once, then kept by your browser)`);
+    status(`Loading ${name}: ${size(got)} of ${size(total)} (downloaded once, then kept by your browser)`);
   }
 
   // ---------------- Smart: WebLLM worker
   async function startSmart() {
     try {
-      status("Starting…");
+      status("Starting Lawje Smart…");
       const webllm = await import(WEBLLM);
-      const w = new Worker(new URL("smart-worker.js?v=6", location.href), { type: "module" });
+      const w = new Worker(new URL("smart-worker.js?v=7", location.href), { type: "module" });
       engine = await webllm.CreateWebWorkerMLCEngine(w, M.smart.id, {
         initProgressCallback: r => {
           const pct = Math.round(100 * (r.progress || 0));
           ui.fill.style.width = (100 * (r.progress || 0)).toFixed(1) + "%";
-          status(/fetch/i.test(r.text || "") && pct < 100 ? `Loading Laazh: ${pct}% (downloaded once, then kept by your browser)` : "Getting Laazh ready…");
+          status(/fetch/i.test(r.text || "") && pct < 100 ? `Loading Lawje Smart: ${pct}% (downloaded once, then kept by your browser)` : "Getting Lawje Smart ready…");
         },
       }, { context_window_size: M.smart.ctx });
-      becameReady();
-      if (S.mm) startVision();
-    } catch (e) { failed(String((e && e.message) || e).slice(0, 160)); }
+      loaded.smart = true;
+      loadedNow("smart");
+    } catch (e) { engine = null; failed("smart", String((e && e.message) || e).slice(0, 160)); }
   }
   function chatML(messages, think) {        // the chat format both versions were trained on
     return messages.map(m => "<|im_start|>" + m.role + "\n" + m.content + "<|im_end|>\n").join("") +
@@ -764,12 +784,12 @@ a.pub-vis:hover{border-color:var(--ink)}
     }
   }
 
-  // ---------------- Smart's image reader, loaded only when Multimodal is on
+  // ---------------- Smart's image reader, loaded only when Smart is in use with Multimodal on
   function startVision() {
-    if (choice !== "smart" || !ready || vision !== "off") return;
+    if (choice !== "smart" || !loaded.smart || vision !== "off") return;
     vision = "loading";
     ui.mmStatus.hidden = false;
-    ui.mmStatus.textContent = `Loading the image reader for Laazh Smart (${M.vision.size}, downloaded once)…`;
+    ui.mmStatus.textContent = `Loading the image reader for Lawje Smart (${M.vision.size}, downloaded once)…`;
     visionW = tjsWorker(M.vision,
       (got, total) => { ui.mmStatus.textContent = got < 0 ? "Getting the image reader ready…" : `Loading the image reader: ${size(got)} of ${size(total)} (downloaded once)`; },
       () => { vision = "ready"; ui.mmStatus.textContent = "Image reader ready."; },
@@ -781,30 +801,48 @@ a.pub-vis:hover{border-color:var(--ink)}
     ui.mmStatus.hidden = true;
   }
 
-  // ---------------- start
-  function becameReady() {
+  // ---------------- start, and switching versions mid-conversation
+  function use(v) {            // make version v answer from now on, loading it first if needed
+    if (loaded[v]) { loadedNow(v); return; }
+    loadingNow = v;
+    ready = false;
+    ui.load.hidden = false; ui.fill.style.width = "0%";
+    setBusy(false);
+    if (v === "fast") {
+      status("Starting Lawje Fast…");
+      fastW = tjsWorker(M.fast, loading, () => { loaded.fast = true; loadedNow("fast"); }, why => { fastW = null; failed("fast", why); });
+    } else startSmart();
+  }
+  function loadedNow(v) {      // version v is loaded; it answers next if it is still the chosen one
+    if (loadingNow === v) loadingNow = "";
+    if (choice !== v) { setBusy(busy); return; }
     ready = true;
     ui.load.hidden = true; ui.panel.hidden = false;
-    ui.device.textContent = M[choice].label + ", running on your GPU (WebGPU)";
+    ui.device.textContent = M[v].label + ", running on your GPU (WebGPU)" + (history.length ? ". The conversation carries over." : "");
     status("");
+    if (v === "smart" && S.mm) startVision(); else if (v === "fast") stopVision();
     setBusy(false);
     syncKnobs();
     ui.input.focus();
   }
-  function failed(why) {
+  function failed(v, why) {
+    loadingNow = "";
     ui.load.hidden = true;
-    status("Laazh could not start here (" + why + "). Reload the page to try again.");
-    if (choice === "smart") ui.useFast.hidden = false;
+    status(`${M[v].label} could not start here (${why}).`);
+    const other = v === "fast" ? "smart" : "fast";
+    if (loaded[other]) { choice = other; ui.model.value = other; describe(); loadedNow(other); return; }
+    ready = false;
+    started = false;
+    ui.start.hidden = false;      // nothing is running: pick a version and start again
+    setBusy(false);
   }
   ui.start.addEventListener("click", async () => {
     await gpuCheck;
     if (!gpuOK) return;
-    ui.start.hidden = true; ui.pick.hidden = true; ui.load.hidden = false;
-    if (choice === "smart") { startSmart(); return; }
-    status("Starting…");
-    fastW = tjsWorker(M.fast, loading, becameReady, failed);
+    started = true;
+    ui.start.hidden = true;
+    use(choice);
   });
-  ui.useFast.addEventListener("click", () => { location.href = location.pathname + "?model=fast"; });
 
   // ---------------- knobs
   function syncKnobs() {
@@ -823,18 +861,18 @@ a.pub-vis:hover{border-color:var(--ink)}
   }
   ui.think.addEventListener("input", () => {
     S.think = +ui.think.value; save(); syncKnobs();
-    hint(S.think ? `Thinking ${S.think} of 10: Laazh thinks for up to ${THINK[S.think].toLocaleString("en-US")} tokens before answering. Slower, often better.`
-      : "Thinking off: Laazh answers right away.");
+    hint(S.think ? `Thinking ${S.think} of 10: Lawje thinks for up to ${THINK[S.think].toLocaleString("en-US")} tokens before answering. Slower, often better.`
+      : "Thinking off: Lawje answers right away.");
   });
   if (ui.search) ui.search.addEventListener("input", () => {
     S.search = +ui.search.value; save(); syncKnobs();
-    hint(S.search ? `Search ${S.search} of 10: ${SEARCH[S.search]}.` : "Search off: Laazh answers from what it already knows.");
+    hint(S.search ? `Search ${S.search} of 10: ${SEARCH[S.search]}.` : "Search off: Lawje answers from what it already knows.");
   });
   ui.mm.addEventListener("change", () => {
     S.mm = ui.mm.checked; save(); syncKnobs();
     if (S.mm) {
       hint("Multimodal on: add images with Add image, paste them, or drop them on the message box." +
-        (choice === "smart" ? ` Laazh Smart reads images with a second model (${M.vision.size}, downloaded once).` : ""));
+        (choice === "smart" ? ` Lawje Smart reads images with a second model (${M.vision.size}, downloaded once).` : ""));
       startVision();
     } else { hint("Multimodal off: text only."); stopVision(); }
   });
@@ -884,7 +922,7 @@ a.pub-vis:hover{border-color:var(--ink)}
   ui.form.addEventListener("dragover", e => { if (S.mm) e.preventDefault(); });
   ui.form.addEventListener("drop", e => { if (!S.mm) return; e.preventDefault(); addFiles([...e.dataTransfer.files]); });
 
-  // ---------------- conversation building
+  // ---------------- conversation building: each model gets the whole conversation, cut only if it truly cannot fit
   function fit(hist, maxChars) {      // keep the newest messages that fit; always keep the current question
     let total = 0, start = hist.length;
     while (start > 0) {
@@ -895,11 +933,11 @@ a.pub-vis:hover{border-color:var(--ink)}
     while (start < hist.length - 1 && hist[start].role !== "user") start++;
     return { hist: hist.slice(start), dropped: start };
   }
-  function tjsMessages(sys, hist) {   // images from the newest two questions only (older ones become a short note)
-    let room = MAX_IMAGES, asked = 0;
+  function tjsMessages(sys, hist) {   // the newest images get the image slots (up to 8); older ones become a short note
+    let room = CTX_IMAGES;
     const rev = hist.slice().reverse().map(h => {
       if (h.role !== "user") return { role: "assistant", content: h.text };
-      const all = h.images || [], keep = asked++ < 2 ? all.slice(0, Math.max(0, room)) : [];
+      const all = h.images || [], keep = all.slice(0, Math.max(0, room));
       room -= keep.length;
       const gone = all.length - keep.length;
       return { role: "user", keep, content: [...keep.map(() => ({ type: "image" })),
@@ -928,13 +966,20 @@ a.pub-vis:hover{border-color:var(--ink)}
     return out.slice(0, n);
   }
   async function webSearch(question, level, prior) {
-    const extra = Math.max(0, level - 6), recent = prior.slice(-4).map(h => (h.role === "user" ? "User: " : "Laazh: ") + h.text.slice(0, 300)).join("\n");
-    let queries = [question];            // the user's own words always go first; written queries are only added
-    const rewrite = recent && choice === "smart" ? 1 : 0;      // the large model also writes a standalone version of follow-ups
+    const extra = Math.max(0, level - 6);
+    const lastAsk = prior.slice().reverse().find(h => h.role === "user" && h.text);
+    const follow = !!lastAsk && question.length <= 80 && FOLLOW.test(question);
+    // the first query is the only one at levels 1-6: a follow-up goes out together with the question it follows
+    // (Smart writes a standalone version of it; Fast, a small model, just prepends the previous question)
+    let first = follow && choice === "fast" ? lastAsk.text.slice(0, 160) + " " + question : question;
+    const rewrite = follow && choice === "smart" ? 1 : 0;
+    let queries = [first];
     if (extra || rewrite) {
       cur.meta.textContent = "Writing search queries…";
-      const qs = await writeQueries(question, rewrite + extra, rewrite ? recent : "");
-      queries = [...new Set([question, ...qs])].slice(0, 1 + extra + rewrite);
+      const recent = rewrite ? prior.slice(-8).map(h => (h.role === "user" ? "User: " : "Lawje: ") + h.text.slice(0, 500)).join("\n") : "";
+      const qs = await writeQueries(question, rewrite + extra, recent);
+      queries = rewrite && qs.length ? [qs[0], first, ...qs.slice(1)] : [first, ...qs];
+      queries = [...new Set(queries.filter(Boolean))].slice(0, 1 + extra + rewrite);
     }
     cur.meta.textContent = queries.length > 1 ? `Searching the web (${queries.length} searches)…` : "Searching the web…";
     const r = await fetch(RELAY, { method: "POST", headers: { "Content-Type": "application/json" },
@@ -996,7 +1041,7 @@ a.pub-vis:hover{border-color:var(--ink)}
     const prior = history.slice();
     if (!pics.length && text.length <= 140 && IDENTITY.test(text)) {
       add("user", text);
-      add("assistant", ABOUT);
+      add("assistant", ABOUT, null, M[choice].label);
       history.push({ role: "user", text }, { role: "assistant", text: ABOUT });
       ui.input.focus();
       return;
@@ -1004,7 +1049,7 @@ a.pub-vis:hover{border-color:var(--ink)}
     add("user", text, pics);
     history.push({ role: "user", text, images: pics });
     const level = { think: S.think, search: RELAY && ui.search ? S.search : 0 };
-    const el = add("assistant", "");
+    const el = add("assistant", "", null, M[target].label);
     cur = { el, body: el.querySelector(".body"), meta: el.querySelector(".meta"), ans: document.createElement("div"), think: "", answer: "",
       forced: false, folded: false, stopped: false, sources: [], note: "", raf: 0, det: null, dropped: 0,
       worker: target === "fast" ? fastW : target === "vision" ? visionW : null, gen: false };
@@ -1014,14 +1059,16 @@ a.pub-vis:hover{border-color:var(--ink)}
     setBusy(true);
     repaint();
 
-    const limit = target === "smart"       // characters the prompt may use (the large model has a fixed window)
-      ? Math.floor((M.smart.ctx - THINK[level.think] - M.smart.maxNew - 300) * 2.4) : M[target].maxChars;
+    // characters the prompt may use: Smart's large model has a fixed window, the others are limited only by speed
+    const total = target === "smart" ? Math.floor((M.smart.ctx - THINK[level.think] - M.smart.maxNew - 300) * 2.4)
+      : M[target].srcChars + M[target].histChars;
+    const srcCap = target === "smart" ? Math.min(M.smart.srcChars, Math.floor(total * 0.4)) : M[target].srcChars;
     const sys = target === "fast" ? SYS.fast : SYS.full;
     let found = "";      // search results, placed in the current question right before it (small models use them better there)
     if (level.search && text) {
       try {
         const results = await webSearch(text, level.search, prior);
-        const { text: block, used } = sourceBlock(results, Math.floor(limit * 0.6));
+        const { text: block, used } = sourceBlock(results, srcCap);
         turn.sources = used;
         if (used.length) {
           const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
@@ -1033,7 +1080,7 @@ a.pub-vis:hover{border-color:var(--ink)}
     }
     if (cur !== turn) return;
     if (turn.stopped) { finishTurn(null); return; }
-    const fitted = fit(history, limit - sys.length - found.length);
+    const fitted = fit(history, total - sys.length - found.length);
     const hist = fitted.hist.slice();
     if (found) hist[hist.length - 1] = { ...hist[hist.length - 1], text: found + text };
     turn.dropped = fitted.dropped;

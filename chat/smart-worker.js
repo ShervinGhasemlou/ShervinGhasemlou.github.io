@@ -1,4 +1,4 @@
-// Runs WebLLM (MLC) in a Web Worker for Laazh Smart. The page talks to it through CreateWebWorkerMLCEngine,
+// Runs WebLLM (MLC) in a Web Worker for Lawje Smart. The page talks to it through CreateWebWorkerMLCEngine,
 // so downloading and running the model never block the page.
 import { WebWorkerMLCEngineHandler } from "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm";
 
