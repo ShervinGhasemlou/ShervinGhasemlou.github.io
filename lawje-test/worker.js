@@ -53,7 +53,8 @@ async function pass(text, imgs, opts, onToken, onText) {
     callback_function: s => { const c = s.replace(SPECIAL, ""); if (c) onText(c); },
   });
   const out = await model.generate({ ...inputs, max_new_tokens: opts.maxNew, do_sample: true, temperature: opts.temperature,
-    top_p: opts.top_p, top_k: 20, repetition_penalty: 1.1, streamer, stopping_criteria: stopper });
+    top_p: opts.top_p, top_k: 20, streamer, stopping_criteria: stopper });   // no repetition penalty: it also
+  // penalizes words from the prompt, so the model avoids repeating what the user said earlier or what the sources say
   stopper = null;
   const n = out.dims.at(-1) - nIn;
   const raw = processor.batch_decode(out.slice(null, [nIn, null]), { skip_special_tokens: false })[0].replace(SPECIAL, "");

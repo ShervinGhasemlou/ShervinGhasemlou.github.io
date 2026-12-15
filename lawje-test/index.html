@@ -565,13 +565,18 @@ a.pub-vis:hover{border-color:var(--ink)}
     "2 deep searches, 8 sources, the top 2 pages in full", "3 deep searches, 10 sources, the top 3 pages in full",
     "4 deep searches, 12 sources, the top 3 pages in full", "5 deep searches, 15 sources, the top 4 pages in full"];
   const FORCE = "\n\nConsidering the limited time, I have to give the solution based on the thinking directly now.\n</think>\n\n";
-  // Fast is a small model: a long persona prompt makes it introduce itself every turn and ignore images, so it gets
-  // the short one. Plain identity questions get a fixed reply (small models often name their maker, or invent one).
+  // Fast is a small model: a long persona prompt makes it introduce itself every turn, ignore images and forget what
+  // the user said, so it gets a short one. Plain identity questions get a fixed reply (small models often name their
+  // maker, or invent one), for both versions.
   const BASE = "You are Lawje, the AI assistant on Shervin Ghasemlou's website, running in the user's browser. " +
     "Do not introduce yourself unless asked. If asked who you are, what model you are, or who made you, say you are Lawje, " +
     "the AI assistant on Shervin Ghasemlou's website, running in the browser, and do not name or guess the model or company behind you. " +
     "Be concise and answer in the user's language.";
-  const SYS = { fast: BASE, full: BASE + " You know nothing about Shervin beyond what the user or search results tell you. Say so when you are unsure." };
+  const SYS = {
+    fast: "You are Lawje, a helpful assistant on Shervin Ghasemlou's website. Use everything said earlier in this conversation. " +
+      "Be concise and answer in the user's language.",
+    full: BASE + " Use everything said earlier in this conversation. You know nothing about Shervin beyond what the user or search results tell you. Say so when you are unsure.",
+  };
   const IDENTITY = new RegExp(["\\bwho\\s+(are|r)\\s+(you|u)\\b", "\\b(what|which)('?s|\\s+is)?\\s+your\\s+(name|model)\\b",
     "\\b(what|which)\\s+(ai\\s+)?(model|llm|language model)\\s+(are|r)\\s+(you|u)\\b",
     "\\bare\\s+(you|u)\\s+(chat\\s*gpt|gpt|qwen|claude|llama|gemini|deepseek|mistral|grok|copilot)",
@@ -670,7 +675,7 @@ a.pub-vis:hover{border-color:var(--ink)}
 
   // ---------------- transformers.js workers (Fast, and Smart's image reader)
   function tjsWorker(m, onProgress, onReady, onFail) {
-    const w = new Worker(new URL("worker.js?v=6", location.href), { type: "module" });
+    const w = new Worker(new URL("worker.js?v=7", location.href), { type: "module" });
     const files = new Map();
     let last = performance.now(), done = false;
     const fail = why => { if (done) return; done = true; clearInterval(timer); w.terminate(); onFail(why); };
@@ -722,7 +727,7 @@ a.pub-vis:hover{border-color:var(--ink)}
     try {
       status("Starting Lawje Smart…");
       const webllm = await import(WEBLLM);
-      const w = new Worker(new URL("smart-worker.js?v=6", location.href), { type: "module" });
+      const w = new Worker(new URL("smart-worker.js?v=7", location.href), { type: "module" });
       engine = await webllm.CreateWebWorkerMLCEngine(w, M.smart.id, {
         initProgressCallback: r => {
           const pct = Math.round(100 * (r.progress || 0));
