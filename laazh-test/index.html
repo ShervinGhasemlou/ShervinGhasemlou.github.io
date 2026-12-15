@@ -561,11 +561,20 @@ a.pub-vis:hover{border-color:var(--ink)}
     "2 deep searches, 8 sources, the top 2 pages in full", "3 deep searches, 10 sources, the top 3 pages in full",
     "4 deep searches, 12 sources, the top 3 pages in full", "5 deep searches, 15 sources, the top 4 pages in full"];
   const FORCE = "\n\nConsidering the limited time, I have to give the solution based on the thinking directly now.\n</think>\n\n";
-  const SYSTEM = "Your name is Laazh. You are the AI assistant on Shervin Ghasemlou's website (shervinghasemlou.com), an AI language model " +
-    "that runs entirely in the visitor's web browser. Always call yourself Laazh and never by any other name. If asked who you are, " +
-    "what model you are, or who made you, say you are Laazh, the AI assistant on Shervin Ghasemlou's website, running in the browser, " +
-    "and claim nothing more. You know nothing about Shervin beyond what the user or search results tell you. Be helpful and concise, " +
-    "answer in the user's language, and say so when you are unsure.";
+  // Fast is a small model: a long persona prompt makes it introduce itself every turn and ignore images, so it gets
+  // the short one. Plain identity questions get a fixed reply (small models often name their maker, or invent one).
+  const BASE = "You are Laazh, the AI assistant on Shervin Ghasemlou's website, running in the user's browser. " +
+    "Do not introduce yourself unless asked. If asked who you are, what model you are, or who made you, say you are Laazh, " +
+    "the AI assistant on Shervin Ghasemlou's website, running in the browser, and do not name or guess the model or company behind you. " +
+    "Be concise and answer in the user's language.";
+  const SYS = { fast: BASE, full: BASE + " You know nothing about Shervin beyond what the user or search results tell you. Say so when you are unsure." };
+  const IDENTITY = new RegExp(["\\bwho\\s+(are|r)\\s+(you|u)\\b", "\\b(what|which)('?s|\\s+is)?\\s+your\\s+(name|model)\\b",
+    "\\b(what|which)\\s+(ai\\s+)?(model|llm|language model)\\s+(are|r)\\s+(you|u)\\b",
+    "\\bare\\s+(you|u)\\s+(chat\\s*gpt|gpt|qwen|claude|llama|gemini|deepseek|mistral|grok|copilot)",
+    "\\bwho\\s+(made|created|built|trained|developed|owns|makes)\\s+(you|u)\\b", "\\b(company|lab)\\b.*\\b(made|trained|built|created|developed)\\s+(you|u)\\b",
+    "\\b(are|r)\\s+(you|u)\\s+(based on|built on|powered by|running on)\\b", "\\byour\\s+(underlying|base)\\s+model\\b", "(تو|شما)\\s*(کی|چه کسی)\\s*(هستی|هستید)", "اسم(ت| شما)", "چه\\s*مدلی"].join("|"), "i");
+  const ABOUT = "I'm Laazh, the AI assistant on Shervin Ghasemlou's website. I run entirely in your browser, so what you type stays on your device " +
+    "(with Search on, only the search queries go out). I can be wrong, and I know nothing about Shervin beyond what you or a search tell me.";
   const MAX_IMAGES = 4, IMG_SIDE = 1024, STALL_MS = 90000;
 
   const S = { think: 0, search: 0, mm: false };       // knob settings, remembered in this browser only
@@ -985,6 +994,13 @@ a.pub-vis:hover{border-color:var(--ink)}
     ui.input.value = "";
     pending = []; drawTray();
     const prior = history.slice();
+    if (!pics.length && text.length <= 140 && IDENTITY.test(text)) {
+      add("user", text);
+      add("assistant", ABOUT);
+      history.push({ role: "user", text }, { role: "assistant", text: ABOUT });
+      ui.input.focus();
+      return;
+    }
     add("user", text, pics);
     history.push({ role: "user", text, images: pics });
     const level = { think: S.think, search: RELAY && ui.search ? S.search : 0 };
@@ -1000,7 +1016,7 @@ a.pub-vis:hover{border-color:var(--ink)}
 
     const limit = target === "smart"       // characters the prompt may use (the large model has a fixed window)
       ? Math.floor((M.smart.ctx - THINK[level.think] - M.smart.maxNew - 300) * 2.4) : M[target].maxChars;
-    let sys = SYSTEM;
+    let sys = target === "fast" ? SYS.fast : SYS.full;
     if (level.search && text) {
       try {
         const results = await webSearch(text, level.search, prior);
