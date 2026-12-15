@@ -895,11 +895,11 @@ a.pub-vis:hover{border-color:var(--ink)}
     while (start < hist.length - 1 && hist[start].role !== "user") start++;
     return { hist: hist.slice(start), dropped: start };
   }
-  function tjsMessages(sys, hist) {   // newest images first get the image slots; older ones become a short note
-    let room = MAX_IMAGES;
+  function tjsMessages(sys, hist) {   // images from the newest two questions only (older ones become a short note)
+    let room = MAX_IMAGES, asked = 0;
     const rev = hist.slice().reverse().map(h => {
       if (h.role !== "user") return { role: "assistant", content: h.text };
-      const all = h.images || [], keep = all.slice(0, Math.max(0, room));
+      const all = h.images || [], keep = asked++ < 2 ? all.slice(0, Math.max(0, room)) : [];
       room -= keep.length;
       const gone = all.length - keep.length;
       return { role: "user", keep, content: [...keep.map(() => ({ type: "image" })),
@@ -929,12 +929,12 @@ a.pub-vis:hover{border-color:var(--ink)}
   }
   async function webSearch(question, level, prior) {
     const extra = Math.max(0, level - 6), recent = prior.slice(-4).map(h => (h.role === "user" ? "User: " : "Laazh: ") + h.text.slice(0, 300)).join("\n");
-    let queries = [question];
-    if (extra || recent) {
+    let queries = [question];            // the user's own words always go first; written queries are only added
+    const rewrite = recent && choice === "smart" ? 1 : 0;      // the large model also writes a standalone version of follow-ups
+    if (extra || rewrite) {
       cur.meta.textContent = "Writing search queries…";
-      const qs = await writeQueries(question, (recent ? 1 : 0) + extra, recent);
-      queries = recent ? (qs.length ? qs : [question]) : [question, ...qs];
-      queries = [...new Set(queries)].slice(0, 1 + extra);
+      const qs = await writeQueries(question, rewrite + extra, rewrite ? recent : "");
+      queries = [...new Set([question, ...qs])].slice(0, 1 + extra + rewrite);
     }
     cur.meta.textContent = queries.length > 1 ? `Searching the web (${queries.length} searches)…` : "Searching the web…";
     const r = await fetch(RELAY, { method: "POST", headers: { "Content-Type": "application/json" },
@@ -1016,7 +1016,8 @@ a.pub-vis:hover{border-color:var(--ink)}
 
     const limit = target === "smart"       // characters the prompt may use (the large model has a fixed window)
       ? Math.floor((M.smart.ctx - THINK[level.think] - M.smart.maxNew - 300) * 2.4) : M[target].maxChars;
-    let sys = target === "fast" ? SYS.fast : SYS.full;
+    const sys = target === "fast" ? SYS.fast : SYS.full;
+    let found = "";      // search results, placed in the current question right before it (small models use them better there)
     if (level.search && text) {
       try {
         const results = await webSearch(text, level.search, prior);
@@ -1024,16 +1025,18 @@ a.pub-vis:hover{border-color:var(--ink)}
         turn.sources = used;
         if (used.length) {
           const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-          sys += "\n\nToday is " + today + ". Use the web search results below to answer the question. Cite them like [1] or [2]. " +
-            "If they do not answer the question, say so briefly instead of guessing.\n\n" + block;
+          found = "Web search results (today is " + today + "):\n\n" + block + "\n\nAnswer using these results and cite them like [1] or [2]. " +
+            "If they do not answer the question, say so briefly instead of guessing.\n\nQuestion: ";
         }
       } catch (err) { turn.note = "Web search unavailable (" + String((err && err.message) || err).slice(0, 80) + "), answered without it"; }
       turn.meta.textContent = "";
     }
     if (cur !== turn) return;
     if (turn.stopped) { finishTurn(null); return; }
-    const { hist, dropped } = fit(history, limit - sys.length);
-    turn.dropped = dropped;
+    const fitted = fit(history, limit - sys.length - found.length);
+    const hist = fitted.hist.slice();
+    if (found) hist[hist.length - 1] = { ...hist[hist.length - 1], text: found + text };
+    turn.dropped = fitted.dropped;
     turn.gen = true;
     if (target === "smart") { runSmart(smartMessages(sys, hist), level.think); return; }
     const { messages, images } = tjsMessages(sys, hist);
