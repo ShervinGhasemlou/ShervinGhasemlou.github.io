@@ -576,7 +576,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 <defs>
   <radialGradient id="dg-bake" cx="36%" cy="28%" r="85%"><stop offset="0" stop-color="#3b342b"/><stop offset=".45" stop-color="#16130f"/><stop offset="1" stop-color="#060505"/></radialGradient>
   <radialGradient id="dg-ring" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#efe5cf"/><stop offset="1" stop-color="#c9b893"/></radialGradient>
-  <radialGradient id="dg-wheel" cx="38%" cy="26%" r="90%"><stop offset="0" stop-color="#4a463e"/><stop offset=".5" stop-color="#1c1a17"/><stop offset="1" stop-color="#0b0a09"/></radialGradient>
+  <radialGradient id="dg-wheelfill" cx="38%" cy="26%" r="90%"><stop offset="0" stop-color="#4a463e"/><stop offset=".5" stop-color="#1c1a17"/><stop offset="1" stop-color="#0b0a09"/></radialGradient>
   <linearGradient id="dg-chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfaf5"/><stop offset=".35" stop-color="#a7a49b"/><stop offset=".55" stop-color="#ecebe4"/><stop offset="1" stop-color="#5f5c55"/></linearGradient>
   <radialGradient id="dg-card" cx="46%" cy="38%" r="70%"><stop offset="0" stop-color="#f6eedb"/><stop offset="1" stop-color="#d6c39d"/></radialGradient>
   <mask id="dg-holes" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400"><rect width="400" height="400" fill="#fff"/><circle cx="200" cy="200" r="98" fill="#000"/>${holes.map(h => `<circle cx="${f2(h.x)}" cy="${f2(h.y)}" r="${HOLE}" fill="#000"/>`).join("")}</mask>
@@ -585,7 +585,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 <circle cx="200" cy="200" r="196.5" fill="none" stroke="rgba(255,240,210,.08)" stroke-width="1.5"/>
 <circle cx="200" cy="200" r="184" fill="url(#dg-ring)"/>
 <g id="dg-wheel">
-  <circle cx="200" cy="200" r="183" fill="url(#dg-wheel)" mask="url(#dg-holes)"/>
+  <circle cx="200" cy="200" r="183" fill="url(#dg-wheelfill)" mask="url(#dg-holes)"/>
   <circle cx="200" cy="200" r="181.5" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="2" mask="url(#dg-holes)"/>
   <g font-family="Didot, 'Bodoni 72', 'Big Caslon', Georgia, serif" text-anchor="middle" font-size="27" font-weight="700">${holes.map(h =>
     `<g class="key" data-d="${h.d}" role="button" tabindex="0" aria-label="Dial ${h.d}">` +
