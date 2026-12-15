@@ -467,6 +467,8 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 @keyframes wake{0%,100%{}35%{color:#ffc38a;text-shadow:0 0 4px #ff9a40,0 0 11px #ff7410,0 0 24px rgba(255,96,0,.65)}}
 .meter[hidden],.ex-msg[hidden]{display:none}
 .ex-msg{margin:0;font-family:"American Typewriter","Courier New",Courier,monospace;font-size:clamp(15px,2vw,19px);letter-spacing:.08em;color:#c9ffd9;text-shadow:0 0 12px rgba(61,220,132,.45);text-align:center}
+.ex-msg a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.ex-msg a:hover{color:#fff}
 
 </style>
 </head>
@@ -582,13 +584,13 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     ui.tubeBox.classList.add(kind);
     setTimeout(() => ui.tubeBox.classList.remove(kind), 1400);
   }
-  const pretty = p => `(${p.slice(0, 3)}) ${p.slice(3, 6)}-${p.slice(6)}`;
-  function showPrize() {           // the only words on the page, and only after a win
-    digits = prize.split("").map(Number);
-    ui.card.textContent = pretty(prize);
-    ui.msg.textContent = "Wait for a message from this number.";
+  const CHARS = "abcdefghijklmnopqrstuvwxyz0123456789_";      // the prize arrives as two digits per character
+  function showPrize() {           // the only words on the page, and only after a win: where the next clue is
+    const name = prize.replace(/[^a-z0-9_]/g, "");
+    ui.card.textContent = "@" + name;
+    ui.msg.innerHTML = `Your next clue is with Grinch: <a href="https://t.me/${name}" target="_blank" rel="noopener">t.me/${name}</a>`;
     ui.msg.hidden = false;
-    say("Connected. The number is " + prize.split("").join(" ") + ". Wait for a message from this number.");
+    say("Connected. Your next clue is with Grinch on Telegram, at t.me/" + name + ".");
     drawTubes(); drawTries();
   }
   function hidePrize() { ui.card.textContent = ""; ui.msg.hidden = true; ui.msg.textContent = ""; }
@@ -639,7 +641,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 </g>
 <circle cx="200" cy="200" r="98" fill="url(#dg-chrome)"/>
 <circle cx="200" cy="200" r="91" fill="url(#dg-card)"/>
-<text id="dg-card-text" x="200" y="207" text-anchor="middle" font-family="'American Typewriter', 'Courier New', monospace" font-size="15" letter-spacing="1.2" fill="#1a1510"></text>
+<text id="dg-card-text" x="200" y="207" text-anchor="middle" font-family="'American Typewriter', 'Courier New', monospace" font-size="13" letter-spacing=".6" fill="#1a1510"></text>
 <g transform="rotate(${STOP} 200 200)"><path d="M193 8 h14 a4 4 0 0 1 4 4 v42 a11 11 0 0 1 -22 0 v-42 a4 4 0 0 1 4 -4z" fill="url(#dg-chrome)" stroke="rgba(0,0,0,.5)" stroke-width="1"/></g>
 </svg>`;
   const svg = ui.wrap.querySelector("svg"), wheel = $("dg-wheel");
@@ -742,7 +744,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
       const codes = await Promise.all(g.split("").map((d, i) => probe("gdigits/" + i + "-" + d, s)));
       const ok = codes.map(yes);
       rows.push({ g, ok });
-      digits = [];
+      digits = ok.every(Boolean) ? g.split("").map(Number) : [];
       if (ok.every(Boolean)) await claim(s);
       else say("Not this one. " + (usedN >= MAX ? "That was the last try. Dial the PIN for a new number." : (MAX - usedN) + " tries left."));
       drawTries();
@@ -756,11 +758,17 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     won = true;
     await reveal(s);
   }
-  async function reveal(s) {       // read the prize digit by digit: the server answers only for a won game
-    const codes = await Promise.all(Array.from({ length: 100 }, (_, k) => probe("prize/" + Math.floor(k / 10) + "-" + (k % 10), s)));
-    let p = "";
-    for (let i = 0; i < 10; i++) { const d = Array.from({ length: 10 }, (_, k) => k).find(k => yes(codes[i * 10 + k])); p += d === undefined ? "0" : d; }
-    prize = p;
+  async function reveal(s) {       // read the prize digit by digit (the server answers only for a won game), 16 positions at a time
+    const code = [];
+    for (let at = 0; at < 64; at += 16) {
+      const codes = await Promise.all(Array.from({ length: 160 }, (_, k) => probe("prize/" + (at + Math.floor(k / 10)) + "-" + (k % 10), s)));
+      let end = false;
+      for (let i = 0; i < 16 && !end; i++) { const d = Array.from({ length: 10 }, (_, k) => k).find(k => yes(codes[i * 10 + k])); if (d === undefined) end = true; else code.push(d); }
+      if (end) break;
+    }
+    let name = "";
+    for (let i = 0; i + 1 < code.length; i += 2) name += CHARS[code[i] * 10 + code[i + 1]] || "";
+    prize = name;
     showPrize();
   }
 
