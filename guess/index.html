@@ -704,7 +704,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(+e.key); }
     else if (e.key === "Backspace") { e.preventDefault(); clearOne(); }
-    else if (e.key === "Enter" && !e.target.closest("a")) { e.preventDefault(); connect(); }
+    else if (e.key === "Enter" && !(e.target && e.target.closest && e.target.closest("a"))) { e.preventDefault(); connect(); }
   });
 
   // ---------------- connect: four digits are a PIN attempt, ten digits a try in the current game
