@@ -479,7 +479,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 // answer only for the digits of this browser's latest recorded try, so nothing can be probed without spending a try.
 (() => {
   const P = "shervinghasemlou-stats", K = "AIzaSyBoZ_ozbv0KQk9PmcA2OtZZX2OEjMkGTa0", MAX = 2026, LEN = 10;   // a phone number: 3-3-4
-  const GROUP_END = new Set([2, 5]);       // a small gap after these digits, as in (206) 676-7731
+  const GROUP_END = new Set([2, 5]);       // a small gap after these digits, as in (555) 123-4567
   const DB = "projects/" + P + "/databases/(default)/documents";
   const FS = "https://firestore.googleapis.com/v1/" + DB;
   const $ = id => document.getElementById(id);
