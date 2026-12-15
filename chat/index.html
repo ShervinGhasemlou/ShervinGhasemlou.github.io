@@ -551,7 +551,7 @@ a.pub-vis:hover{border-color:var(--ink)}
   const WEBLLM = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm";
   const DTYPE = { embed_tokens: "q4f16", vision_encoder: "fp16", decoder_model_merged: "q4f16" };
   const M = {
-    fast: { label: "Laazh Fast", size: "about 0.8 GB", id: "onnx-community/Qwen3.5-0.8B-ONNX-OPT", rev: "9a4c21d8f724176b0a7edaaed36303044451886e", maxNew: 768, maxChars: 30000 },
+    fast: { label: "Laazh Fast", size: "about 0.8 GB", id: "onnx-community/Qwen3.5-0.8B-ONNX-OPT", rev: "9a4c21d8f724176b0a7edaaed36303044451886e", maxNew: 768, maxChars: 16000 },   // the small model gets confused by long sources
     smart: { label: "Laazh Smart", size: "about 5 GB", id: "Qwen3.5-9B-q4f16_1-MLC", ctx: 16384, maxNew: 1536 },
     vision: { label: "Laazh Smart", size: "about 3.5 GB", id: "onnx-community/Qwen3.5-4B-ONNX-OPT", rev: "bb072268d0912bdc5cf4f41c8c6f53a03fd68624", maxNew: 1536, maxChars: 24000 },
   };
