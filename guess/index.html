@@ -618,10 +618,11 @@ ${CARD ? `<text x="200" y="207" text-anchor="middle" font-family="'American Type
     if (counts) addDigit(d);            // the digit counts only once the dial is back where it started
     if (queue.length && !locked && !busy && digits.length < LEN) autodial(queue.shift()); else queue = [];
   }
-  async function autodial(d) {            // a tap or a key press: the dial turns itself, as a finger would
+  async function autodial(d, from = 0) {  // a tap, a key press, or a drag let go early: the dial turns itself to the stop
     animating = true;
     glow(d, true);
-    await tween(0, reach(d), 380 + 55 * pulses(d), easeIO);
+    const span = reach(d) - from;
+    await tween(from, reach(d), Math.max(160, (380 + 55 * pulses(d)) * span / reach(d)), from ? k => 1 - (1 - k) * (1 - k) : easeIO);
     thunk();
     await wait(140);
     await spring(d, true);
@@ -666,12 +667,11 @@ ${CARD ? `<text x="200" y="207" text-anchor="middle" font-family="'American Type
   });
   const release = () => {
     if (!drag) return;
-    const { d, moved, t0 } = drag;
+    const { d } = drag;
     drag = null;
     ui.wrap.classList.remove("dragging");
-    if (rot >= reach(d) - 6) spring(d, true);
-    else if (moved < 6 && performance.now() - t0 < 500) autodial(d);
-    else spring(d, false);              // let go before the stop: the dial returns and nothing is dialed
+    // any press on a number dials it: at the stop it springs back; let go earlier and the dial finishes the turn by itself
+    if (rot >= reach(d) - 6) spring(d, true); else autodial(d, rot);
   };
   svg.addEventListener("pointerup", release);
   svg.addEventListener("pointercancel", release);
