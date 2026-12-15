@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guess the number | Shervin Ghasemlou</title>
-<meta name="description" content="Enter a number. It is checked on the server.">
+<meta name="description" content="There is a four-digit number at the other end of the line. Dial it.">
 <link rel="canonical" href="https://shervinghasemlou.com/guess/">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0c0b09">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <style>
 /* Swiss theme: strict 12-column grid, Helvetica, one red accent. */
@@ -390,81 +390,133 @@ a.pub-vis:hover{border-color:var(--ink)}
 .foot .foot-link:hover{color:var(--red)}
 .foot .foot-sep{color:var(--hair)}
 
-/* Standalone text pages (e.g. /45-minute-rule/): plain FAQ-style column, layered on swiss.css */
-.essay{padding-top:clamp(36px,5vw,72px);padding-bottom:clamp(56px,7vw,96px)}
-.e-text{max-width:720px;font-size:18px;line-height:1.6;color:var(--ink)}
-.e-text h1{font-size:clamp(32px,4vw,46px);line-height:1.08;letter-spacing:-.025em;font-weight:700;margin:0 0 1em}
-.e-text h2{font-size:clamp(24px,2.2vw,30px);line-height:1.2;letter-spacing:-.015em;font-weight:700;margin:2em 0 .6em}
-.e-text h3{font-size:20px;line-height:1.3;letter-spacing:-.008em;font-weight:700;margin:1.7em 0 .5em}
-.e-text p{margin:0 0 1em}
-.e-text strong{font-weight:700}
-.e-text hr{border:0;border-top:1px solid var(--hair);margin:2em 0}
-.e-text ul{margin:0 0 1em;padding-left:1.3em}
-.e-text li{margin:.35em 0}
-@media (max-width:640px){.e-text{font-size:17px}}
-@media print{.top,.foot{display:none}.essay{padding:0}}
-/* /guess/ page */
-.guess-form{margin:1.4em 0 1em}
-.guess-form label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
-.guess-row{display:flex;gap:10px;flex-wrap:wrap}
-.guess-row input{font:inherit;font-size:22px;width:min(260px,100%);height:52px;padding:0 14px;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);letter-spacing:.04em}
-.guess-row input:focus{outline:2px solid var(--red);outline-offset:2px}
-.guess-row button{height:52px;padding:0 22px;font:inherit;font-weight:700;font-size:16px;background:var(--ink);color:#fff;border:1px solid var(--ink);cursor:pointer}
-.guess-row button:hover{background:var(--red);border-color:var(--red)}
-.guess-row button:disabled{opacity:.6;cursor:default}
-.guess-out{min-height:1.6em;font-size:18px;color:var(--ink-2)}
-.guess-out.miss{color:var(--ink)}
-.guess-out.win{color:var(--ink);font-size:clamp(26px,3vw,36px);line-height:1.2;letter-spacing:-.02em}
-.guess-out.win b{color:var(--red)}
-.guess-left{font-size:14px;color:var(--ink-2);margin:-.4em 0 .6em}
-.guess-row input:disabled{background:#f4f4f4;color:var(--ink-2)}
+/* /guess/: an old telephone exchange after hours. Dark, warm, a little grainy. Layered on swiss.css. */
+body.t-guess{--paper:#0c0b09;--ink:#e8dfcb;--ink-2:#9b9281;--hair:#2c2923;--red:#d9a441;
+  --type:"American Typewriter","Courier New",Courier,monospace;--engr:"Didot","Bodoni 72","Bodoni MT","Big Caslon",Georgia,serif;
+  --tube:"Avenir Next Condensed","DIN Condensed","Arial Narrow","Helvetica Neue",sans-serif;
+  background:#0c0b09 radial-gradient(ellipse 120% 90% at 50% 22%,#211d16 0%,#0e0d0a 52%,#050504 100%) fixed;color:var(--ink);font-family:var(--type)}
+body.t-guess::before{content:"";position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.075;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain .9s steps(5) infinite}
+body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 50%,rgba(0,0,0,.62) 100%)}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-4%)}60%{transform:translate(-3%,-2%)}80%{transform:translate(4%,2%)}100%{transform:translate(0,0)}}
+.t-guess .top .g12{border-bottom:1px solid var(--hair)}
+.t-guess .brand,.t-guess .nav a{font-family:var(--type);font-weight:400;letter-spacing:.06em}
+.t-guess .foot .g12{border-top:1px solid var(--hair)}
+.t-guess .foot .f1{font-weight:400;letter-spacing:.06em}
+
+.exchange{text-align:center;padding-top:clamp(34px,5vw,64px);padding-bottom:clamp(48px,6vw,80px)}
+.exchange > *{max-width:680px;margin-left:auto;margin-right:auto}
+.overline{font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--red);margin:0 auto 18px}
+.t-guess h1{font-family:var(--engr);font-weight:400;font-size:clamp(36px,5.4vw,64px);line-height:1.02;letter-spacing:.06em;text-transform:uppercase;
+  margin:0 auto 22px;color:#efe4cc;text-shadow:0 0 22px rgba(217,164,65,.18),0 1px 0 #000;animation:flicker 9s infinite}
+@keyframes flicker{0%,91%,100%{opacity:1}92%{opacity:.52}92.6%{opacity:1}95%{opacity:.82}95.4%{opacity:1}}
+.lede{font-size:16px;line-height:1.7;color:var(--ink-2);max-width:36em}
+
+/* dialed number: four glowing tubes */
+.tubes{display:flex;gap:clamp(8px,2vw,16px);justify-content:center;margin:34px auto 14px}
+.tube{width:clamp(50px,12vw,66px);height:clamp(74px,17vw,96px);border-radius:32px 32px 9px 9px;display:grid;place-items:center;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.012) 38%,rgba(0,0,0,.4)),#120d09;
+  border:1px solid #30281f;box-shadow:inset 0 0 20px rgba(0,0,0,.85),inset 0 -6px 12px rgba(255,120,30,.04),0 8px 20px rgba(0,0,0,.55);
+  font:300 clamp(40px,10vw,58px)/1 var(--tube);color:rgba(255,150,70,.075);transition:color .25s,text-shadow .25s}
+.tube.lit{color:#ffc38a;text-shadow:0 0 5px #ff9a40,0 0 14px #ff7410,0 0 30px rgba(255,96,0,.65)}
+.controls{display:flex;gap:12px;justify-content:center;margin:0 auto 10px}
+.ex-btn{font:inherit;font-size:12px;letter-spacing:.24em;text-transform:uppercase;padding:11px 20px;min-width:120px;border-radius:2px;cursor:pointer;
+  color:var(--ink);background:linear-gradient(#211d17,#15120e);border:1px solid #574a33;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 8px rgba(0,0,0,.55)}
+.ex-btn:hover:not(:disabled){border-color:var(--red);color:#f6dca4}
+.ex-btn.primary{border-color:#a8843f;color:#f0cf8a}
+.ex-btn:disabled{opacity:.32;cursor:default}
+.ex-btn:focus-visible,.ex-sound:focus-visible{outline:1px solid var(--red);outline-offset:3px}
+
+/* the rotary dial */
+.dial-wrap{width:min(88vw,420px);margin:16px auto 4px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.dial-wrap svg{display:block;width:100%;height:auto;filter:drop-shadow(0 22px 34px rgba(0,0,0,.75))}
+.dial-wrap .hole{cursor:grab}
+.dial-wrap.dragging .hole{cursor:grabbing}
+.dial-wrap.locked{opacity:.5;filter:saturate(.4)}
+.dial-wrap.locked .hole{cursor:default}
+.dial-hint{font-size:13px;line-height:1.6;color:var(--ink-2);max-width:34em;margin-top:8px}
+
+.ex-status{min-height:1.7em;margin-top:22px;margin-bottom:4px;font-size:18px;letter-spacing:.04em;color:var(--ink)}
+.ex-status.miss{color:#f0cf8a}
+.ex-status.win{font-size:clamp(20px,2.6vw,26px);color:#7dffae;text-shadow:0 0 14px rgba(62,224,122,.55)}
+.ex-status.dead{color:var(--ink-2)}
+
+/* attempts: right digits glow green, wrong ones red */
+.attempts{margin-top:26px;padding-top:20px;border-top:1px solid var(--hair);max-width:560px}
+.attempts h2{font:inherit;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-2);margin:0 0 14px;font-weight:400}
+.try{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.6vw,12px);margin:10px 0}
+.try .k,.try .sum{font-size:12px;letter-spacing:.12em;color:var(--ink-2);width:7.5em;white-space:nowrap}
+.try .k{text-align:right}
+.try .sum{text-align:left}
+.lamp{width:clamp(36px,9vw,46px);height:clamp(36px,9vw,46px);border-radius:50%;display:grid;place-items:center;font:600 clamp(18px,4vw,22px)/1 var(--tube);text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.lamp.ok{color:#effff4;background:radial-gradient(circle at 38% 32%,#a6ffc8 0%,#22c55e 42%,#0e5a2a 82%,#06240f 100%);box-shadow:0 0 16px rgba(62,224,122,.62),inset 0 -4px 8px rgba(0,0,0,.35)}
+.lamp.no{color:#fff1ef;background:radial-gradient(circle at 38% 32%,#ffb3ab 0%,#ef4444 42%,#7f1610 82%,#2e0605 100%);box-shadow:0 0 16px rgba(255,80,68,.58),inset 0 -4px 8px rgba(0,0,0,.35)}
+.try.old .sum,.try.old .k{width:auto}
+.left{display:flex;align-items:center;justify-content:center;gap:12px;margin:20px 0 0;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-2)}
+.bulbs{display:inline-flex;gap:8px}
+.bulb{width:13px;height:13px;border-radius:50%;background:#28221a;box-shadow:inset 0 1px 2px rgba(0,0,0,.7)}
+.bulb.on{background:radial-gradient(circle at 38% 32%,#fff0c4,#f0a52f 58%,#7a4a0d);box-shadow:0 0 10px rgba(240,165,47,.8)}
+.ex-sound{display:inline-block;margin-top:26px;background:none;border:0;border-bottom:1px dotted currentColor;padding:0;color:var(--ink-2);font:inherit;font-size:11px;letter-spacing:.24em;text-transform:uppercase;cursor:pointer}
+.ex-sound:hover{color:var(--red)}
+@media (prefers-reduced-motion:reduce){body.t-guess::before,.t-guess h1{animation:none}}
 
 </style>
 </head>
-<body class="t-swiss t-essay">
+<body class="t-swiss t-guess">
 <header class="top wrap"><div class="g12"><a class="brand" href="../">Shervin Ghasemlou</a><nav class="nav" aria-label="Site"><a class="nav-key" href="../">Home</a></nav></div></header>
-<main id="main" class="essay wrap">
-  <article class="e-text">
+<main id="main" class="exchange wrap">
+<p class="overline">Telephone exchange &middot; after hours</p>
 <h1>Guess the number</h1>
-<p>Enter a number and check it. You have 3 tries. The answer is checked on the server, so it is not hidden anywhere in this page.</p>
-<form class="guess-form" id="guess-form" autocomplete="off" novalidate>
-  <label for="guess">Your number</label>
-  <div class="guess-row"><input id="guess" name="guess" inputmode="numeric" pattern="[0-9]*" maxlength="12" required aria-describedby="guess-out"><button type="submit">Check</button></div>
-</form>
-<p class="guess-left" id="guess-left"></p>
-<p class="guess-out" id="guess-out" role="status" aria-live="polite"></p>
-  </article>
+<p class="lede">There is a four-digit number at the other end of this line. Dial it. You get 3 tries, and after each one the digits you got right glow green and the wrong ones red. The exchange keeps the answer, not this page.</p>
+<div class="tubes" id="tubes" role="status" aria-label="Nothing dialed yet"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></div>
+<div class="controls"><button type="button" class="ex-btn" id="dial-clear" disabled>Clear</button><button type="button" class="ex-btn primary" id="dial-call" disabled>Connect</button></div>
+<div class="dial-wrap" id="dial"></div>
+<p class="dial-hint">Put a finger in a hole and turn the dial clockwise to the metal stop, then let go. You can also tap a hole, or type the digits.</p>
+<p class="ex-status" id="guess-out" aria-live="polite"></p>
+<section class="attempts" aria-labelledby="attempts-h">
+<h2 id="attempts-h">Attempts</h2>
+<div id="tries-rows"></div>
+<p class="left"><span class="bulbs" aria-hidden="true"><span class="bulb on"></span><span class="bulb on"></span><span class="bulb on"></span></span><span id="tries-left">3 tries left</span></p>
+</section>
+<button type="button" class="ex-sound" id="dial-sound">Sound: on</button>
+<noscript><p class="dial-hint">The dial needs JavaScript.</p></noscript>
 </main>
 <footer class="foot wrap"><div class="g12"><span class="f1">Shervin Ghasemlou</span><span class="f2"><a href="mailto:shervinghasemlou@gmail.com">shervinghasemlou@gmail.com</a></span><span class="f3"><a class="foot-link" href="../">Home</a></span></div></footer>
 <script>
-// Number check with a server-enforced limit of 3 tries per browser. The secret is NOT in this page:
-// each guess is first recorded as a try (rules allow at most 3), then checked; the database rules allow
-// the check only for the right number and only if it is this browser's latest recorded try.
+// Guess the number, on an old rotary dial. The secret is NOT in this page: each guess is first recorded as a try
+// (the database rules allow at most 3 per browser), then each digit is checked on the server. The rules
+// answer only for the digits of this browser's latest recorded try, so nothing can be probed without spending a try.
 (() => {
-  const P = "shervinghasemlou-stats", K = "AIzaSyBoZ_ozbv0KQk9PmcA2OtZZX2OEjMkGTa0", MAX = 3;
+  const P = "shervinghasemlou-stats", K = "AIzaSyBoZ_ozbv0KQk9PmcA2OtZZX2OEjMkGTa0", MAX = 3, LEN = 4;
   const DB = "projects/" + P + "/databases/(default)/documents";
   const FS = "https://firestore.googleapis.com/v1/" + DB;
-  const form = document.getElementById("guess-form"), input = document.getElementById("guess");
-  const out = document.getElementById("guess-out"), left = document.getElementById("guess-left"), btn = form.querySelector("button");
-  const store = {
-    get() { try { return JSON.parse(localStorage.getItem("sg_guess") || "null"); } catch (e) { return null; } },
-    set(v) { try { localStorage.setItem("sg_guess", JSON.stringify(v)); } catch (e) { /* private mode */ } },
-  };
+  const $ = id => document.getElementById(id);
+  const ui = { wrap: $("dial"), tubes: [...document.querySelectorAll("#tubes .tube")], tubeBox: $("tubes"), clear: $("dial-clear"),
+    call: $("dial-call"), out: $("guess-out"), rows: $("tries-rows"), bulbs: [...document.querySelectorAll(".bulb")], left: $("tries-left"),
+    sound: $("dial-sound") };
+  const store = (key, fallback) => ({
+    get() { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v === null ? fallback : v; } catch (e) { return fallback; } },
+    set(v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+  });
+  const auth = store("sg_guess", null), hist = store("sg_guess_dial", null), prefs = store("sg_guess_sound", "on");
+
+  // ---------------- anonymous session and tries (server side)
   async function session() {
-    let s = store.get();
+    let s = auth.get();
     if (s && s.exp > Date.now() + 60000) return s;
     if (s && s.refresh) {
       const r = await fetch("https://securetoken.googleapis.com/v1/token?key=" + K, { method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(s.refresh) });
-      if (r.ok) { const j = await r.json(); s = { uid: j.user_id, id: j.id_token, refresh: j.refresh_token, exp: Date.now() + 1000 * j.expires_in }; store.set(s); return s; }
+      if (r.ok) { const j = await r.json(); s = { uid: j.user_id, id: j.id_token, refresh: j.refresh_token, exp: Date.now() + 1000 * j.expires_in }; auth.set(s); return s; }
     }
     const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + K, { method: "POST",
       headers: { "Content-Type": "application/json" }, body: JSON.stringify({ returnSecureToken: true }) });
     if (!r.ok) throw new Error("sign-in " + r.status);
     const j = await r.json();
     s = { uid: j.localId, id: j.idToken, refresh: j.refreshToken, exp: Date.now() + 1000 * j.expiresIn };
-    store.set(s);
+    auth.set(s);
     return s;
   }
   const authed = (s, extra) => Object.assign({ Authorization: "Bearer " + s.id }, extra || {});
@@ -474,43 +526,234 @@ a.pub-vis:hover{border-color:var(--ink)}
     if (!r.ok) throw new Error("tries " + r.status);
     return Number((await r.json()).fields.n.integerValue);
   }
-  const showLeft = n => { const l = Math.max(0, MAX - n); left.textContent = l ? l + (l === 1 ? " try" : " tries") + " left." : "No tries left."; };
-  const lock = () => { input.disabled = true; btn.disabled = true; };
-  showLeft(0);
-  if (store.get()) session().then(used).then(n => { showLeft(n); if (n >= MAX) lock(); }).catch(() => {});
+  async function check(s, i, d) {           // 200 or 404 = this digit is right, 403 = wrong
+    for (let k = 0; k < 2; k++) {
+      try { const r = await fetch(FS + "/digits/" + i + "-" + d, { headers: authed(s) }); if ([200, 403, 404].includes(r.status)) return r.status; } catch (e) { /* retry */ }
+    }
+    return 0;
+  }
 
-  form.addEventListener("submit", async e => {
+  // ---------------- state and drawing
+  let digits = [], usedN = 0, rows = [], locked = false, busy = false, won = false, animating = false, queue = [];
+  const say = (t, cls) => { ui.out.textContent = t; ui.out.className = "ex-status" + (cls ? " " + cls : ""); };
+  function drawTubes() {
+    ui.tubes.forEach((t, i) => { t.textContent = i < digits.length ? String(digits[i]) : "0"; t.classList.toggle("lit", i < digits.length); });
+    ui.tubeBox.setAttribute("aria-label", digits.length ? "Dialed " + digits.join(" ") : "Nothing dialed yet");
+    ui.call.disabled = locked || busy || digits.length !== LEN;
+    ui.clear.disabled = locked || busy || !digits.length;
+  }
+  function drawTries() {
+    const left = Math.max(0, MAX - usedN);
+    ui.bulbs.forEach((b, i) => b.classList.toggle("on", i < left));
+    ui.left.textContent = won ? "Connected" : left ? left + (left === 1 ? " try left" : " tries left") : "No tries left";
+    const earlier = Math.max(0, usedN - rows.length), html = [];
+    if (earlier) html.push(`<div class="try old"><span class="k">${earlier === 1 ? "1 earlier try" : earlier + " earlier tries"}</span></div>`);
+    rows.forEach((r, i) => {
+      const right = r.ok.filter(Boolean).length, n = earlier + i + 1;
+      html.push(`<div class="try" role="group" aria-label="Try ${n}: ${r.g.split("").join(" ")}, ${right} of ${LEN} right"><span class="k">Try ${n}</span>` +
+        r.g.split("").map((d, j) => `<span class="lamp ${r.ok[j] ? "ok" : "no"}" title="${r.ok[j] ? "right" : "wrong"}">${d}</span>`).join("") +
+        `<span class="sum">${right} of ${LEN} right</span></div>`);
+    });
+    ui.rows.innerHTML = html.join("");
+  }
+  function lock() { locked = true; queue = []; ui.wrap.classList.add("locked"); drawTubes(); }
+
+  // ---------------- sound: the clicks of the pulses as the dial springs back
+  let ac = null;
+  const soundOn = () => prefs.get() !== "off";
+  function wake() { if (!soundOn()) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) { ac = null; } }
+  function noise(dur, freq, q, vol) {
+    if (!soundOn() || !ac) return;
+    const n = Math.max(1, Math.floor(dur * ac.sampleRate)), buf = ac.createBuffer(1, n, ac.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 5);
+    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q; g.gain.value = vol;
+    src.connect(bp); bp.connect(g); g.connect(ac.destination); src.start();
+  }
+  const click = () => noise(0.014, 2600, 0.9, 0.22), thunk = () => noise(0.045, 520, 1.2, 0.34);
+  const drawSound = () => { ui.sound.textContent = "Sound: " + (soundOn() ? "on" : "off"); };
+  ui.sound.addEventListener("click", () => { prefs.set(soundOn() ? "off" : "on"); drawSound(); wake(); });
+
+  // ---------------- the dial: holes 1..0 counter-clockwise, finger stop at four o'clock
+  const C = 200, RING = 140, HOLE = 23, STOP = 120, DIG = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+  const LETTERS = { 0: "OPER", 2: "ABC", 3: "DEF", 4: "GHI", 5: "JKL", 6: "MNO", 7: "PRS", 8: "TUV", 9: "WXY" };
+  const pulses = d => d === 0 ? 10 : d;
+  const holeAt = d => (STOP - 30 - 30 * pulses(d) + 720) % 360;     // degrees clockwise from twelve o'clock
+  const reach = d => 30 + 30 * pulses(d) - 14;                         // turn until the finger meets the stop
+  const pt = (r, a) => [C + r * Math.sin(a * Math.PI / 180), C - r * Math.cos(a * Math.PI / 180)];
+  const f2 = n => n.toFixed(2);
+  const holes = DIG.map(d => { const [x, y] = pt(RING, holeAt(d)); return { d, x, y }; });
+  ui.wrap.innerHTML = `<svg viewBox="0 0 400 400" role="img" aria-label="Rotary telephone dial">
+<defs>
+  <radialGradient id="dg-bake" cx="36%" cy="28%" r="85%"><stop offset="0" stop-color="#3b342b"/><stop offset=".45" stop-color="#16130f"/><stop offset="1" stop-color="#060505"/></radialGradient>
+  <radialGradient id="dg-ring" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#efe5cf"/><stop offset="1" stop-color="#c9b893"/></radialGradient>
+  <radialGradient id="dg-wheel" cx="38%" cy="26%" r="90%"><stop offset="0" stop-color="#4a463e"/><stop offset=".5" stop-color="#1c1a17"/><stop offset="1" stop-color="#0b0a09"/></radialGradient>
+  <linearGradient id="dg-chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfaf5"/><stop offset=".35" stop-color="#a7a49b"/><stop offset=".55" stop-color="#ecebe4"/><stop offset="1" stop-color="#5f5c55"/></linearGradient>
+  <radialGradient id="dg-card" cx="46%" cy="38%" r="70%"><stop offset="0" stop-color="#f6eedb"/><stop offset="1" stop-color="#d6c39d"/></radialGradient>
+  <mask id="dg-holes" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400"><rect width="400" height="400" fill="#fff"/><circle cx="200" cy="200" r="98" fill="#000"/>${holes.map(h => `<circle cx="${f2(h.x)}" cy="${f2(h.y)}" r="${HOLE}" fill="#000"/>`).join("")}</mask>
+</defs>
+<circle cx="200" cy="200" r="199" fill="url(#dg-bake)"/>
+<circle cx="200" cy="200" r="196.5" fill="none" stroke="rgba(255,240,210,.08)" stroke-width="1.5"/>
+<circle cx="200" cy="200" r="184" fill="url(#dg-ring)"/>
+<g font-family="Didot, 'Bodoni 72', 'Big Caslon', Georgia, serif" text-anchor="middle">${holes.map(h => `<text x="${f2(h.x)}" y="${f2(h.y + 9)}" font-size="26" font-weight="700" fill="#1a1510">${h.d}</text>` +
+    (LETTERS[h.d] ? `<text x="${f2(h.x)}" y="${f2(h.y - 11)}" font-size="7.5" letter-spacing="1.5" fill="#7b2016">${LETTERS[h.d]}</text>` : "")).join("")}</g>
+<g id="dg-wheel">
+  <circle cx="200" cy="200" r="183" fill="url(#dg-wheel)" mask="url(#dg-holes)"/>
+  <circle cx="200" cy="200" r="181.5" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="2" mask="url(#dg-holes)"/>
+  ${holes.map(h => `<circle class="hole" cx="${f2(h.x)}" cy="${f2(h.y)}" r="${HOLE}" fill="transparent" stroke="rgba(255,248,230,.17)" stroke-width="1.6"/>`).join("")}
+</g>
+<circle cx="200" cy="200" r="98" fill="url(#dg-chrome)"/>
+<circle cx="200" cy="200" r="91" fill="url(#dg-card)"/>
+<g font-family="'American Typewriter', 'Courier New', monospace" text-anchor="middle">
+  <text x="200" y="171" font-size="10" letter-spacing="4" fill="#7b2016">EXCHANGE</text>
+  <text x="203" y="212" font-size="30" letter-spacing="6" fill="#1a1510">????</text>
+  <line x1="152" y1="226" x2="248" y2="226" stroke="#7b2016" stroke-width=".8"/>
+  <text x="200" y="243" font-size="8.5" letter-spacing="2.5" fill="#5a4c3b">DIAL SLOWLY</text>
+</g>
+<g transform="rotate(${STOP} 200 200)"><path d="M193 8 h14 a4 4 0 0 1 4 4 v42 a11 11 0 0 1 -22 0 v-42 a4 4 0 0 1 4 -4z" fill="url(#dg-chrome)" stroke="rgba(0,0,0,.5)" stroke-width="1"/></g>
+</svg>`;
+  const svg = ui.wrap.querySelector("svg"), wheel = $("dg-wheel");
+  let rot = 0, drag = null;
+  const setRot = r => { rot = r; wheel.setAttribute("transform", `rotate(${r.toFixed(2)} 200 200)`); };
+  const frame = cb => document.hidden ? setTimeout(() => cb(performance.now()), 16) : requestAnimationFrame(cb);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const tween = (from, to, ms, ease, onStep) => new Promise(res => {
+    const t0 = performance.now();
+    const step = now => { const k = Math.min(1, (now - t0) / ms); setRot(from + (to - from) * ease(k)); if (onStep) onStep(k); if (k < 1) frame(step); else res(); };
+    frame(step);
+  });
+  const easeIO = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+
+  async function spring(d, counts) {      // back to rest at about 320 degrees a second, one click per pulse
+    animating = true;
+    const from = rot, n = counts ? pulses(d) : 0;
+    let fired = 0;
+    await tween(from, 0, Math.max(120, from / 0.32), k => k, k => { while (fired < n && k >= (fired + 0.6) / (n + 0.4)) { fired++; click(); } });
+    animating = false;
+    if (counts) addDigit(d);
+    if (queue.length && !locked && !busy && digits.length < LEN) autodial(queue.shift()); else queue = [];
+  }
+  async function autodial(d) {            // a tap or a key press: the dial turns itself
+    animating = true;
+    await tween(0, reach(d), 170 + 26 * pulses(d), easeIO);
+    thunk();
+    await wait(90);
+    await spring(d, true);
+  }
+  function addDigit(d) {
+    if (digits.length >= LEN) return;
+    digits.push(d);
+    drawTubes();
+    say(digits.length === LEN ? "The line is open. Press Connect." : "", "");
+  }
+  const angleOf = e => {
+    const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 400 - C, y = (e.clientY - b.top) / b.height * 400 - C;
+    return { a: (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, r: Math.hypot(x, y) };
+  };
+  const holeUnder = p => {
+    if (p.r < RING - HOLE - 6 || p.r > RING + HOLE + 6) return null;
+    let best = null, bd = 99;
+    for (const d of DIG) { const diff = Math.abs(((p.a - holeAt(d)) % 360 + 540) % 360 - 180); if (diff < bd) { bd = diff; best = d; } }
+    return bd <= 12 ? best : null;
+  };
+  svg.addEventListener("pointerdown", e => {
+    if (locked || busy || animating) return;
+    const p = angleOf(e), d = holeUnder(p);
+    if (d === null) return;
+    if (digits.length >= LEN) { say("Four digits are dialed. Connect, or clear one.", ""); return; }
     e.preventDefault();
-    let v = input.value.trim();
-    out.className = "guess-out";
-    if (!/^\d{1,12}$/.test(v)) { out.textContent = "Please enter digits only."; return; }
-    v = v.replace(/^0+(?=\d)/, "");
-    btn.disabled = true;
-    out.textContent = "Checking…";
+    wake();
+    svg.setPointerCapture(e.pointerId);
+    drag = { d, last: p.a, cum: 0, moved: 0, t0: performance.now(), atStop: false };
+    ui.wrap.classList.add("dragging");
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const p = angleOf(e), max = reach(drag.d);
+    const delta = ((p.a - drag.last) % 360 + 540) % 360 - 180;
+    drag.last = p.a;
+    drag.cum = Math.max(-20, Math.min(max + 20, drag.cum + delta));
+    drag.moved += Math.abs(delta);
+    setRot(Math.max(0, Math.min(max, drag.cum)));
+    if (rot >= max - .5 && !drag.atStop) { drag.atStop = true; thunk(); } else if (rot < max - 4) drag.atStop = false;
+  });
+  const release = () => {
+    if (!drag) return;
+    const { d, moved, t0 } = drag;
+    drag = null;
+    ui.wrap.classList.remove("dragging");
+    if (rot >= reach(d) - 6) spring(d, true);
+    else if (moved < 6 && performance.now() - t0 < 500) autodial(d);
+    else spring(d, false);
+  };
+  svg.addEventListener("pointerup", release);
+  svg.addEventListener("pointercancel", release);
+
+  // ---------------- buttons and keys
+  function clearOne() { if (busy || locked || animating || !digits.length) return; digits.pop(); drawTubes(); say("", ""); }
+  ui.clear.addEventListener("click", clearOne);
+  ui.call.addEventListener("click", connect);
+  document.addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      if (locked || busy) return;
+      wake();
+      if (digits.length + queue.length + (animating ? 1 : 0) >= LEN) return;
+      if (animating) queue.push(+e.key); else autodial(+e.key);
+    } else if (e.key === "Backspace") { e.preventDefault(); clearOne(); }
+    else if (e.key === "Enter" && !e.target.closest("a")) { e.preventDefault(); connect(); }
+  });
+
+  // ---------------- connect: record the try, then ask the server about each digit
+  async function connect() {
+    if (busy || locked || animating || digits.length !== LEN) return;
+    const g = digits.join("");
+    busy = true; drawTubes();
+    say("Connecting…", "");
     try {
       const s = await session();
       const n = await used(s);
-      if (n >= MAX) { showLeft(n); out.textContent = "You have used all " + MAX + " tries."; lock(); return; }
-      const write = { update: { name: DB + "/tries/" + s.uid, fields: { n: { integerValue: String(n + 1) }, g: { stringValue: v } } },
+      usedN = n;
+      if (n >= MAX) { drawTries(); say("No tries left on this line.", "dead"); lock(); return; }
+      const write = { update: { name: DB + "/tries/" + s.uid, fields: { n: { integerValue: String(n + 1) }, g: { stringValue: g } } },
         updateTransforms: [{ fieldPath: "t", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: n > 0 } };
       const w = await fetch(FS + ":commit", { method: "POST", headers: authed(s, { "Content-Type": "application/json" }),
         body: JSON.stringify({ writes: [write] }) });
       if (!w.ok) {
-        const n2 = await used(s).catch(() => n);
-        showLeft(n2);
-        if (n2 >= MAX) { out.textContent = "You have used all " + MAX + " tries."; lock(); } else out.textContent = "Couldn't record your try. Please try again.";
+        usedN = await used(s).catch(() => n);
+        drawTries();
+        if (usedN >= MAX) { say("No tries left on this line.", "dead"); lock(); } else say("The line crackled and the try did not go through. Connect again.", "");
         return;
       }
-      showLeft(n + 1);
-      const c = await fetch(FS + "/answers/" + v, { headers: authed(s) });
-      if (c.status === 200 || c.status === 404) { out.className = "guess-out win"; out.innerHTML = "<b>Congrats!</b> That's the number."; lock(); }
-      else if (c.status === 403) {
-        out.className = "guess-out miss";
-        if (n + 1 >= MAX) { out.textContent = "Not quite, and that was your last try."; lock(); } else out.textContent = "Not quite. Try again.";
-      } else out.textContent = "Couldn't check right now (" + c.status + "). Please try again.";
-    } catch (err) { out.textContent = "Couldn't reach the server. Please try again."; }
-    finally { if (!input.disabled) { btn.disabled = false; input.select(); } }
-  });
+      usedN = n + 1;
+      const codes = await Promise.all(digits.map((d, i) => check(s, i, d)));
+      const ok = codes.map(c => c === 200 || c === 404);
+      rows.push({ g, ok });
+      hist.set({ uid: s.uid, rows });
+      const unsure = codes.some(c => c === 0) ? " (some digits could not be checked)" : "";
+      if (ok.every(Boolean)) { won = true; say("Connected. That's the number.", "win"); lock(); }
+      else {
+        digits = [];
+        if (usedN >= MAX) { say("Not this one. That was your last try, and the line goes quiet." + unsure, "dead"); lock(); }
+        else say("Not this one." + unsure + " " + (MAX - usedN === 1 ? "One try left." : (MAX - usedN) + " tries left."), "miss");
+      }
+      drawTries();
+    } catch (err) { say("The line is dead for a moment. Try again.", ""); }
+    finally { busy = false; drawTubes(); }
+  }
+
+  // ---------------- returning visitors: restore their tries (no account is made until they connect)
+  drawSound(); drawTubes(); drawTries();
+  if (auth.get()) session().then(async s => {
+    usedN = await used(s);
+    const h = hist.get();
+    rows = h && h.uid === s.uid ? h.rows : [];
+    won = rows.length > 0 && rows[rows.length - 1].ok.every(Boolean);
+    drawTries();
+    if (won) { digits = rows[rows.length - 1].g.split("").map(Number); say("Connected. You already found it.", "win"); lock(); }
+    else if (usedN >= MAX) { say("No tries left on this line.", "dead"); lock(); }
+  }).catch(() => {});
 })();
 
 </script>
