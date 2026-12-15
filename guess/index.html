@@ -486,7 +486,6 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
   const ui = { wrap: $("dial"), tubes: [...document.querySelectorAll("#tubes .tube")], tubeBox: $("tubes"), clear: $("dial-clear"),
     call: $("dial-call"), out: $("guess-out"), rows: $("tries-rows"), strips: [...document.querySelectorAll("#tries-left .strip")], left: $("tries-left"),
     sound: $("dial-sound") };
-  const SHOWN = 5;                         // attempts shown under the dial, newest first
   const store = (key, fallback) => ({
     get() { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v === null ? fallback : v; } catch (e) { return fallback; } },
     set(v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* private mode */ } },
@@ -539,12 +538,13 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     String(Math.min(9999, left)).padStart(ui.strips.length, "0").split("").forEach((d, i) => ui.strips[i].style.setProperty("--d", d));
     ui.left.setAttribute("aria-label", won ? "Connected" : left ? left + (left === 1 ? " try left" : " tries left") : "No tries left");
     const earlier = Math.max(0, usedN - rows.length), html = [];
-    rows.slice(-SHOWN).reverse().forEach((r, k) => {
+    rows.slice().reverse().forEach((r, k) => {          // the whole history of tries, newest first
       const right = r.ok.filter(Boolean).length, n = earlier + rows.length - k;
       html.push(`<div class="try" role="img" aria-label="Try ${n}: ${r.g.split("").join(" ")}, ${right} of ${LEN} right">` +
         r.g.split("").map((d, j) => `<span class="lamp ${r.ok[j] ? "ok" : "no"}">${d}</span>` + (GROUP_END.has(j) ? '<span class="gap"></span>' : "")).join("") + "</div>");
     });
-    if (earlier && rows.length < SHOWN) html.push(`<div class="try" role="img" aria-label="Earlier tries">${Array.from({ length: LEN }, (_, j) => '<span class="lamp unk"></span>' + (GROUP_END.has(j) ? '<span class="gap"></span>' : "")).join("")}</div>`);
+    const blank = Array.from({ length: LEN }, (_, j) => '<span class="lamp unk"></span>' + (GROUP_END.has(j) ? '<span class="gap"></span>' : "")).join("");
+    for (let n = earlier; n >= 1; n--) html.push(`<div class="try" role="img" aria-label="Try ${n}, made before this page kept its digits">${blank}</div>`);
     ui.rows.innerHTML = html.join("");
     ui.tubeBox.classList.toggle("won", won);
   }
