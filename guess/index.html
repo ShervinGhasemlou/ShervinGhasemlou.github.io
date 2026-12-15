@@ -501,7 +501,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     get() { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v === null ? fallback : v; } catch (e) { return fallback; } },
     set(v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* private mode */ } },
   });
-  const auth = store("sg_guess", null), hist = store("sg_guess_game", null), prefs = store("sg_guess_sound", "on");
+  const auth = store("sg_guess", null), prefs = store("sg_guess_sound", "on");
   const PIN_LEN = 4;                         // four digits dialed and connected = a PIN attempt
 
   // ---------------- anonymous session and tries (server side)
@@ -721,7 +721,6 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
       if (!w.ok) { flash("bad"); say("Nothing on this line."); return; }
       const gm = await readGame(s);
       gameT = gm.t; usedN = gm.n; won = gm.won; rows = []; prize = "";
-      hist.set({ uid: s.uid, t: gameT, rows });
       hidePrize(); flash("open");
       say("The line is open. Dial a ten-digit number. " + MAX + " tries.");
       drawTries();
@@ -743,7 +742,6 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
       const codes = await Promise.all(g.split("").map((d, i) => probe("gdigits/" + i + "-" + d, s)));
       const ok = codes.map(yes);
       rows.push({ g, ok });
-      hist.set({ uid: s.uid, t: gameT, rows });
       digits = [];
       if (ok.every(Boolean)) await claim(s);
       else say("Not this one. " + (usedN >= MAX ? "That was the last try. Dial the PIN for a new number." : (MAX - usedN) + " tries left."));
@@ -766,17 +764,8 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     showPrize();
   }
 
-  // ---------------- returning visitors: restore their game (no account is made until they connect)
+  // ---------------- every visit starts at the PIN: loading the page hangs up the line, like a real call
   drawSound(); drawTubes(); drawTries();
-  if (auth.get()) session().then(async s => {
-    const gm = await readGame(s);
-    if (!gm) return;
-    gameT = gm.t; usedN = gm.n; won = gm.won;
-    const h = hist.get();
-    rows = h && h.uid === s.uid && h.t === gm.t ? h.rows : [];
-    drawTries(); drawTubes();
-    if (won) await reveal(s);
-  }).catch(() => {});
 })();
 
 </script>
