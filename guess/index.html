@@ -408,6 +408,8 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 /* dialed number: four glowing tubes */
 .tubes{display:flex;gap:clamp(10px,2.4vw,20px);justify-content:center;--tw:clamp(24px,6.4vw,46px)}
 .tubes .grp{display:flex;gap:clamp(3px,.8vw,7px)}
+.tubes.pin{--tw:clamp(46px,11vw,64px)}
+.tubes.pin .grp{gap:clamp(8px,2vw,16px)}
 .tube{width:var(--tw);height:calc(var(--tw) * 1.45);border-radius:calc(var(--tw) * .5) calc(var(--tw) * .5) 6px 6px;display:grid;place-items:center;
   background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.012) 38%,rgba(0,0,0,.4)),#120d09;
   border:1px solid #30281f;box-shadow:inset 0 0 14px rgba(0,0,0,.85),inset 0 -5px 10px rgba(255,120,30,.04),0 6px 16px rgba(0,0,0,.55);
@@ -470,7 +472,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 </head>
 <body class="t-swiss t-guess">
 <main id="main" class="exchange" aria-label="A rotary dial. Dial the PIN to open the line, then guess its ten-digit number in 10 tries; after each try, the digits you got right light green and the wrong ones red.">
-<div class="tubes" id="tubes" role="status" aria-label="Nothing dialed yet"><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span></div>
+<div class="tubes pin" id="tubes" role="status" aria-label="Nothing dialed yet"><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span></div>
 <p class="ex-msg" id="guess-msg" hidden></p>
 <div class="controls"><button type="button" class="ex-icon" id="dial-clear" aria-label="Clear the last digit" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button><button type="button" class="ex-icon call" id="dial-call" aria-label="Connect" disabled><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M5.2 3.3c1.3-.9 3.1-.4 3.6 1.1l.9 2.6c.3.8 0 1.7-.7 2.1l-1.3.8c1.1 2.6 3 4.5 5.6 5.6l.8-1.3c.4-.7 1.3-1 2.1-.7l2.6.9c1.5.5 2 2.3 1.1 3.6l-.6.9c-1 1.4-2.9 2-4.6 1.4C10 18.6 5.4 14 3.7 9.3c-.6-1.7 0-3.6 1.4-4.6z"/></svg></button></div>
 <div class="dial-wrap" id="dial"></div>
@@ -543,15 +545,28 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
   let gameT = null, prize = "";            // the current game's start time (from the server) and, once won, the prize
   const say = t => { ui.out.textContent = t; };          // for screen readers only: the page itself shows no words
   const playing = () => !!gameT && !won && usedN < MAX;
+  // four tubes for the PIN; ten, grouped like a phone number, once the line is open (and for the prize after a win)
+  const mode = () => playing() || won ? "number" : "pin";
+  const capacity = () => mode() === "pin" ? PIN_LEN : LEN;
+  let shownMode = "";
   function drawTubes() {
+    const m = mode();
+    if (m !== shownMode) {
+      const tube = '<span class="tube">0</span>';
+      ui.tubeBox.innerHTML = m === "pin" ? `<span class="grp">${tube.repeat(PIN_LEN)}</span>` : [3, 3, 4].map(n => `<span class="grp">${tube.repeat(n)}</span>`).join("");
+      ui.tubes = [...ui.tubeBox.querySelectorAll(".tube")];
+      ui.tubeBox.classList.toggle("pin", m === "pin");
+      shownMode = m;
+      if (digits.length > capacity()) digits = digits.slice(0, capacity());
+    }
     ui.tubes.forEach((t, i) => { t.textContent = i < digits.length ? String(digits[i]) : "0"; t.classList.toggle("lit", i < digits.length); });
     ui.tubeBox.setAttribute("aria-label", digits.length ? "Dialed " + digits.join(" ") : "Nothing dialed yet");
-    ui.call.disabled = busy || animating || !(digits.length === PIN_LEN || (digits.length === LEN && playing()));
+    ui.call.disabled = busy || animating || !(digits.length === PIN_LEN || (digits.length === LEN && playing()));      // four digits: a PIN
     ui.clear.disabled = busy || animating || !digits.length || won;
   }
   function drawTries() {         // no words: the tries left on a counter and every try of this game as lamps, newest first
     const left = Math.max(0, MAX - usedN);
-    ui.left.hidden = !gameT;
+    ui.left.hidden = mode() === "pin";
     String(left).padStart(ui.strips.length, "0").split("").forEach((d, i) => ui.strips[i].style.setProperty("--d", d));
     ui.left.setAttribute("aria-label", won ? "Connected" : left ? left + (left === 1 ? " try left" : " tries left") : "No tries left");
     ui.rows.innerHTML = rows.slice().reverse().map((r, k) => {
@@ -649,7 +664,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     glow(d, false);
     animating = false;
     if (counts) addDigit(d);            // the digit counts only once the dial is back where it started
-    if (queue.length && !busy && digits.length < LEN) autodial(queue.shift()); else queue = [];
+    if (queue.length && !busy && digits.length < capacity()) autodial(queue.shift()); else queue = [];
   }
   async function autodial(d, from = 0) {  // a tap, a key press, or a drag let go early: the dial turns itself to the stop
     animating = true;
@@ -661,7 +676,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     await spring(d, true);
   }
   function addDigit(d) {
-    if (digits.length >= LEN) return;
+    if (digits.length >= capacity()) return;
     digits.push(d);
     drawTubes();
     say(digits.length === LEN ? "Ten digits dialed." : "Dialed " + digits.join(" "));
@@ -671,7 +686,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
   function press(d) {
     if (busy || won) return;
     wake();
-    if (digits.length + queue.length + (animating ? 1 : 0) >= LEN) return;
+    if (digits.length + queue.length + (animating ? 1 : 0) >= capacity()) return;
     if (animating) queue.push(d); else autodial(d);
   }
   svg.querySelectorAll(".key").forEach(k => {
