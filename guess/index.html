@@ -425,14 +425,15 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 .ex-icon:focus-visible,.ex-sound:focus-visible{outline:1px solid var(--red);outline-offset:4px}
 
 /* the rotary dial */
-.dial-wrap{width:min(88vw,62vh,440px);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.dial-wrap{width:min(88vw,62vh,440px);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .dial-wrap svg{display:block;width:100%;height:auto;filter:drop-shadow(0 22px 34px rgba(0,0,0,.75))}
-.dial-wrap .hole{cursor:grab}
-.dial-wrap.dragging .hole{cursor:grabbing}
+.dial-wrap .key{cursor:pointer;outline:none}
+.dial-wrap .key:focus-visible .hole{stroke:#d9a441;stroke-width:2.5}
+.dial-wrap .key:hover .hole{stroke:rgba(255,248,230,.45)}
 .dial-wrap .num{transition:fill .2s}
 .dial-wrap .num.on{fill:#a3530f}
 .dial-wrap.locked{opacity:.5;filter:saturate(.4)}
-.dial-wrap.locked .hole{cursor:default}
+.dial-wrap.locked .key{cursor:default}
 
 /* attempts: right digits glow green, wrong ones red; bulbs for the tries left */
 .attempts{display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -564,7 +565,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 
   // ---------------- the dial: holes 1..0 counter-clockwise, finger stop at four o'clock
   const C = 200, RING = 140, HOLE = 23, STOP = 120, DIG = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
-  const CARD = "";          // printed on the center card, like the number card of a real telephone
+  const CARD = "(206) 676-7731";          // printed on the center card, like the number card of a real telephone
   const pulses = d => d === 0 ? 10 : d;
   const holeAt = d => (STOP - 30 - 30 * pulses(d) + 720) % 360;     // degrees clockwise from twelve o'clock
   const reach = d => 30 + 30 * pulses(d) - 14;                         // turn until the finger meets the stop
@@ -587,8 +588,9 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
   <circle cx="200" cy="200" r="183" fill="url(#dg-wheel)" mask="url(#dg-holes)"/>
   <circle cx="200" cy="200" r="181.5" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="2" mask="url(#dg-holes)"/>
   <g font-family="Didot, 'Bodoni 72', 'Big Caslon', Georgia, serif" text-anchor="middle" font-size="27" font-weight="700">${holes.map(h =>
-    `<text class="num" data-d="${h.d}" x="${f2(h.x)}" y="${f2(h.y + 9.5)}" fill="#1a1510">${h.d}</text>`).join("")}</g>
-  ${holes.map(h => `<circle class="hole" cx="${f2(h.x)}" cy="${f2(h.y)}" r="${HOLE}" fill="transparent" stroke="rgba(255,248,230,.17)" stroke-width="1.6"/>`).join("")}
+    `<g class="key" data-d="${h.d}" role="button" tabindex="0" aria-label="Dial ${h.d}">` +
+    `<circle class="hole" cx="${f2(h.x)}" cy="${f2(h.y)}" r="${HOLE}" fill="rgba(0,0,0,0)" stroke="rgba(255,248,230,.17)" stroke-width="1.6"/>` +
+    `<text class="num" data-d="${h.d}" x="${f2(h.x)}" y="${f2(h.y + 9.5)}" fill="#1a1510">${h.d}</text></g>`).join("")}</g>
 </g>
 <circle cx="200" cy="200" r="98" fill="url(#dg-chrome)"/>
 <circle cx="200" cy="200" r="91" fill="url(#dg-card)"/>
@@ -596,7 +598,7 @@ ${CARD ? `<text x="200" y="207" text-anchor="middle" font-family="'American Type
 <g transform="rotate(${STOP} 200 200)"><path d="M193 8 h14 a4 4 0 0 1 4 4 v42 a11 11 0 0 1 -22 0 v-42 a4 4 0 0 1 4 -4z" fill="url(#dg-chrome)" stroke="rgba(0,0,0,.5)" stroke-width="1"/></g>
 </svg>`;
   const svg = ui.wrap.querySelector("svg"), wheel = $("dg-wheel");
-  let rot = 0, drag = null;
+  let rot = 0;
   const setRot = r => { rot = r; wheel.setAttribute("transform", `rotate(${r.toFixed(2)} 200 200)`); };
   const frame = cb => document.hidden ? setTimeout(() => cb(performance.now()), 16) : requestAnimationFrame(cb);
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -633,48 +635,18 @@ ${CARD ? `<text x="200" y="207" text-anchor="middle" font-family="'American Type
     drawTubes();
     say(digits.length === LEN ? "Four digits dialed. Connect to try them." : "Dialed " + digits.join(" "), "");
   }
-  const angleOf = e => {
-    const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 400 - C, y = (e.clientY - b.top) / b.height * 400 - C;
-    return { a: (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, r: Math.hypot(x, y) };
-  };
-  const holeUnder = p => {
-    if (p.r < RING - HOLE - 6 || p.r > RING + HOLE + 6) return null;
-    let best = null, bd = 99;
-    for (const d of DIG) { const diff = Math.abs(((p.a - holeAt(d)) % 360 + 540) % 360 - 180); if (diff < bd) { bd = diff; best = d; } }
-    return bd <= 12 ? best : null;
-  };
-  svg.addEventListener("pointerdown", e => {
-    if (locked || busy || animating) return;
-    const p = angleOf(e), d = holeUnder(p);
-    if (d === null) return;
-    if (digits.length >= LEN) { say("Four digits are dialed. Connect, or clear one.", ""); return; }
-    e.preventDefault();
+  // a click, a tap, or Enter on a focused number plays the dial: it turns to the stop, springs back, and the
+  // digit counts once the dial is at rest. Clicks made while it turns are queued, like keys.
+  function press(d) {
+    if (locked || busy) return;
     wake();
-    try { svg.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
-    drag = { d, last: p.a, cum: 0, moved: 0, t0: performance.now(), atStop: false };
-    glow(d, true);
-    ui.wrap.classList.add("dragging");
+    if (digits.length + queue.length + (animating ? 1 : 0) >= LEN) return;
+    if (animating) queue.push(d); else autodial(d);
+  }
+  svg.querySelectorAll(".key").forEach(k => {
+    k.addEventListener("click", e => { e.preventDefault(); press(+k.dataset.d); });
+    k.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); press(+k.dataset.d); } });
   });
-  svg.addEventListener("pointermove", e => {
-    if (!drag) return;
-    const p = angleOf(e), max = reach(drag.d);
-    const delta = ((p.a - drag.last) % 360 + 540) % 360 - 180;
-    drag.last = p.a;
-    drag.cum = Math.max(-20, Math.min(max + 20, drag.cum + delta));
-    drag.moved += Math.abs(delta);
-    setRot(Math.max(0, Math.min(max, drag.cum)));
-    if (rot >= max - .5 && !drag.atStop) { drag.atStop = true; thunk(); } else if (rot < max - 4) drag.atStop = false;
-  });
-  const release = () => {
-    if (!drag) return;
-    const { d } = drag;
-    drag = null;
-    ui.wrap.classList.remove("dragging");
-    // any press on a number dials it: at the stop it springs back; let go earlier and the dial finishes the turn by itself
-    if (rot >= reach(d) - 6) spring(d, true); else autodial(d, rot);
-  };
-  svg.addEventListener("pointerup", release);
-  svg.addEventListener("pointercancel", release);
 
   // ---------------- buttons and keys
   function clearOne() { if (busy || locked || animating || !digits.length) return; digits.pop(); drawTubes(); say("", ""); }
@@ -682,13 +654,8 @@ ${CARD ? `<text x="200" y="207" text-anchor="middle" font-family="'American Type
   ui.call.addEventListener("click", connect);
   document.addEventListener("keydown", e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (/^[0-9]$/.test(e.key)) {
-      e.preventDefault();
-      if (locked || busy) return;
-      wake();
-      if (digits.length + queue.length + (animating ? 1 : 0) >= LEN) return;
-      if (animating) queue.push(+e.key); else autodial(+e.key);
-    } else if (e.key === "Backspace") { e.preventDefault(); clearOne(); }
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(+e.key); }
+    else if (e.key === "Backspace") { e.preventDefault(); clearOne(); }
     else if (e.key === "Enter" && !e.target.closest("a")) { e.preventDefault(); connect(); }
   });
 
