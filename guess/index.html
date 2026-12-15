@@ -565,7 +565,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 
   // ---------------- the dial: holes 1..0 counter-clockwise, finger stop at four o'clock
   const C = 200, RING = 140, HOLE = 23, STOP = 120, DIG = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
-  const CARD = "(206) 676-7731";          // printed on the center card, like the number card of a real telephone
+  const CARD = "";          // printed on the center card, like the number card of a real telephone
   const pulses = d => d === 0 ? 10 : d;
   const holeAt = d => (STOP - 30 - 30 * pulses(d) + 720) % 360;     // degrees clockwise from twelve o'clock
   const reach = d => 30 + 30 * pulses(d) - 14;                         // turn until the finger meets the stop
