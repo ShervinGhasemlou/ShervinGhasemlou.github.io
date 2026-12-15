@@ -458,27 +458,36 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 .ex-sound.off .wave{display:none}
 .ex-sound.off .mute{display:inline}
 @media (prefers-reduced-motion:reduce){body.t-guess::before{animation:none}}
+/* the line's answers without words: a red flicker for a wrong PIN, a warm sweep when a game opens */
+.tubes.bad .tube{animation:dead .9s ease-out}
+@keyframes dead{0%,100%{border-color:#30281f}20%,55%{border-color:#7f1610;box-shadow:inset 0 0 18px rgba(255,60,40,.55),0 0 16px rgba(255,60,40,.45)}38%{border-color:#30281f;box-shadow:inset 0 0 20px rgba(0,0,0,.85)}}
+.tubes.open .tube{animation:wake 1.3s ease-out}
+@keyframes wake{0%,100%{}35%{color:#ffc38a;text-shadow:0 0 4px #ff9a40,0 0 11px #ff7410,0 0 24px rgba(255,96,0,.65)}}
+.meter[hidden],.ex-msg[hidden]{display:none}
+.ex-msg{margin:0;font-family:"American Typewriter","Courier New",Courier,monospace;font-size:clamp(15px,2vw,19px);letter-spacing:.08em;color:#c9ffd9;text-shadow:0 0 12px rgba(61,220,132,.45);text-align:center}
 
 </style>
 </head>
 <body class="t-swiss t-guess">
-<main id="main" class="exchange" aria-label="Guess the ten-digit phone number on the rotary dial. You get 2026 tries; after each, the digits you got right light green and the wrong ones red.">
+<main id="main" class="exchange" aria-label="A rotary dial. Dial the PIN to open the line, then guess its ten-digit number in 10 tries; after each try, the digits you got right light green and the wrong ones red.">
 <div class="tubes" id="tubes" role="status" aria-label="Nothing dialed yet"><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span></div>
+<p class="ex-msg" id="guess-msg" hidden></p>
 <div class="controls"><button type="button" class="ex-icon" id="dial-clear" aria-label="Clear the last digit" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button><button type="button" class="ex-icon call" id="dial-call" aria-label="Connect" disabled><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M5.2 3.3c1.3-.9 3.1-.4 3.6 1.1l.9 2.6c.3.8 0 1.7-.7 2.1l-1.3.8c1.1 2.6 3 4.5 5.6 5.6l.8-1.3c.4-.7 1.3-1 2.1-.7l2.6.9c1.5.5 2 2.3 1.1 3.6l-.6.9c-1 1.4-2.9 2-4.6 1.4C10 18.6 5.4 14 3.7 9.3c-.6-1.7 0-3.6 1.4-4.6z"/></svg></button></div>
 <div class="dial-wrap" id="dial"></div>
 <p class="sr-only" id="guess-out" aria-live="polite"></p>
 <section class="attempts" aria-label="Attempts">
 <div id="tries-rows"></div>
-<div class="meter" id="tries-left" role="img" aria-label="2026 tries left"><span class="cell"><span class="strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span><span class="cell"><span class="strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span><span class="cell"><span class="strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span><span class="cell"><span class="strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span></div>
+<div class="meter" id="tries-left" role="img" aria-label="10 tries left" hidden><span class="cell"><span class="strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span><span class="cell"><span class="strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span></div>
 </section>
 <button type="button" class="ex-sound" id="dial-sound" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="wave" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 7a7 7 0 0 1 0 10"/><path class="mute" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
 </main>
 <script>
-// Guess the number, on an old rotary dial. The secret is NOT in this page: each guess is first recorded as a try
-// (the database rules allow at most 2026 per browser), then each digit is checked on the server. The rules
-// answer only for the digits of this browser's latest recorded try, so nothing can be probed without spending a try.
+// Guess the number, on an old rotary dial. A player dials the PIN to start a game; the server (database rules) then holds
+// a fresh ten-digit number for this browser, derived from the time the game started. Nothing secret is in this page:
+// each guess is recorded as a try (at most 10 per game), each digit is checked on the server, and a won game
+// unlocks the prize, read digit by digit from the server.
 (() => {
-  const P = "shervinghasemlou-stats", K = "AIzaSyBoZ_ozbv0KQk9PmcA2OtZZX2OEjMkGTa0", MAX = 2026, LEN = 10;   // a phone number: 3-3-4
+  const P = "shervinghasemlou-stats", K = "AIzaSyBoZ_ozbv0KQk9PmcA2OtZZX2OEjMkGTa0", MAX = 10, LEN = 10;   // a phone number: 3-3-4
   const GROUP_END = new Set([2, 5]);       // a small gap after these digits, as in (555) 123-4567
   const DB = "projects/" + P + "/databases/(default)/documents";
   const FS = "https://firestore.googleapis.com/v1/" + DB;
@@ -490,7 +499,8 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     get() { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v === null ? fallback : v; } catch (e) { return fallback; } },
     set(v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* private mode */ } },
   });
-  const auth = store("sg_guess", null), hist = store("sg_guess_dial", null), prefs = store("sg_guess_sound", "on");
+  const auth = store("sg_guess", null), hist = store("sg_guess_game", null), prefs = store("sg_guess_sound", "on");
+  const PIN_LEN = 4;                         // four digits dialed and connected = a PIN attempt
 
   // ---------------- anonymous session and tries (server side)
   async function session() {
@@ -511,44 +521,62 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     return s;
   }
   const authed = (s, extra) => Object.assign({ Authorization: "Bearer " + s.id }, extra || {});
-  async function used(s) {
-    const r = await fetch(FS + "/tries/" + s.uid, { headers: authed(s) });
-    if (r.status === 404) return 0;
-    if (!r.ok) throw new Error("tries " + r.status);
-    return Number((await r.json()).fields.n.integerValue);
+  async function readGame(s) {             // null if this browser has never started a game
+    const r = await fetch(FS + "/games/" + s.uid, { headers: authed(s) });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("game " + r.status);
+    const f = (await r.json()).fields;
+    return { n: Number(f.n.integerValue), t: f.t.timestampValue, won: !!f.won.booleanValue };
   }
-  async function check(s, i, d) {           // 200 or 404 = this digit is right, 403 = wrong
+  async function probe(path, s) {          // 200 or 404 = allowed (yes), 403 = no
     for (let k = 0; k < 2; k++) {
-      try { const r = await fetch(FS + "/digits/" + i + "-" + d, { headers: authed(s) }); if ([200, 403, 404].includes(r.status)) return r.status; } catch (e) { /* retry */ }
+      try { const r = await fetch(FS + "/" + path, { headers: authed(s) }); if ([200, 403, 404].includes(r.status)) return r.status; } catch (e) { /* retry */ }
     }
     return 0;
   }
+  const yes = c => c === 200 || c === 404;
+  const commit = (s, write) => fetch(FS + ":commit", { method: "POST", headers: authed(s, { "Content-Type": "application/json" }),
+    body: JSON.stringify({ writes: [write] }) });
 
   // ---------------- state and drawing
   let digits = [], usedN = 0, rows = [], locked = false, busy = false, won = false, animating = false, queue = [];
+  let gameT = null, prize = "";            // the current game's start time (from the server) and, once won, the prize
   const say = t => { ui.out.textContent = t; };          // for screen readers only: the page itself shows no words
+  const playing = () => !!gameT && !won && usedN < MAX;
   function drawTubes() {
     ui.tubes.forEach((t, i) => { t.textContent = i < digits.length ? String(digits[i]) : "0"; t.classList.toggle("lit", i < digits.length); });
     ui.tubeBox.setAttribute("aria-label", digits.length ? "Dialed " + digits.join(" ") : "Nothing dialed yet");
-    ui.call.disabled = locked || busy || digits.length !== LEN;
-    ui.clear.disabled = locked || busy || !digits.length;
+    ui.call.disabled = busy || animating || !(digits.length === PIN_LEN || (digits.length === LEN && playing()));
+    ui.clear.disabled = busy || animating || !digits.length || won;
   }
-  function drawTries() {         // no words on the page: lamps for the latest tries, a rolling counter for the tries left
+  function drawTries() {         // no words: the tries left on a counter and every try of this game as lamps, newest first
     const left = Math.max(0, MAX - usedN);
-    String(Math.min(9999, left)).padStart(ui.strips.length, "0").split("").forEach((d, i) => ui.strips[i].style.setProperty("--d", d));
+    ui.left.hidden = !gameT;
+    String(left).padStart(ui.strips.length, "0").split("").forEach((d, i) => ui.strips[i].style.setProperty("--d", d));
     ui.left.setAttribute("aria-label", won ? "Connected" : left ? left + (left === 1 ? " try left" : " tries left") : "No tries left");
-    const earlier = Math.max(0, usedN - rows.length), html = [];
-    rows.slice().reverse().forEach((r, k) => {          // the whole history of tries, newest first
-      const right = r.ok.filter(Boolean).length, n = earlier + rows.length - k;
-      html.push(`<div class="try" role="img" aria-label="Try ${n}: ${r.g.split("").join(" ")}, ${right} of ${LEN} right">` +
-        r.g.split("").map((d, j) => `<span class="lamp ${r.ok[j] ? "ok" : "no"}">${d}</span>` + (GROUP_END.has(j) ? '<span class="gap"></span>' : "")).join("") + "</div>");
-    });
-    const blank = Array.from({ length: LEN }, (_, j) => '<span class="lamp unk"></span>' + (GROUP_END.has(j) ? '<span class="gap"></span>' : "")).join("");
-    for (let n = earlier; n >= 1; n--) html.push(`<div class="try" role="img" aria-label="Try ${n}, made before this page kept its digits">${blank}</div>`);
-    ui.rows.innerHTML = html.join("");
+    ui.rows.innerHTML = rows.slice().reverse().map((r, k) => {
+      const right = r.ok.filter(Boolean).length;
+      return `<div class="try" role="img" aria-label="Try ${rows.length - k}: ${r.g.split("").join(" ")}, ${right} of ${LEN} right">` +
+        r.g.split("").map((d, j) => `<span class="lamp ${r.ok[j] ? "ok" : "no"}">${d}</span>` + (GROUP_END.has(j) ? '<span class="gap"></span>' : "")).join("") + "</div>";
+    }).join("");
     ui.tubeBox.classList.toggle("won", won);
   }
-  function lock() { locked = true; queue = []; ui.wrap.classList.add("locked"); drawTubes(); }
+  function flash(kind) {           // the tubes answer without words: red for a dead line, a warm sweep when it opens
+    ui.tubeBox.classList.remove("bad", "open");
+    void ui.tubeBox.offsetWidth;
+    ui.tubeBox.classList.add(kind);
+    setTimeout(() => ui.tubeBox.classList.remove(kind), 1400);
+  }
+  const pretty = p => `(${p.slice(0, 3)}) ${p.slice(3, 6)}-${p.slice(6)}`;
+  function showPrize() {           // the only words on the page, and only after a win
+    digits = prize.split("").map(Number);
+    ui.card.textContent = pretty(prize);
+    ui.msg.textContent = "Wait for a message from this number.";
+    ui.msg.hidden = false;
+    say("Connected. The number is " + prize.split("").join(" ") + ". Wait for a message from this number.");
+    drawTubes(); drawTries();
+  }
+  function hidePrize() { ui.card.textContent = ""; ui.msg.hidden = true; ui.msg.textContent = ""; }
 
   // ---------------- sound: the clicks of the pulses as the dial springs back
   let ac = null;
@@ -568,7 +596,6 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 
   // ---------------- the dial: holes 1..0 counter-clockwise, finger stop at four o'clock
   const C = 200, RING = 140, HOLE = 23, STOP = 120, DIG = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
-  const CARD = "";          // printed on the center card, like the number card of a real telephone
   const pulses = d => d === 0 ? 10 : d;
   const holeAt = d => (STOP - 30 - 30 * pulses(d) + 720) % 360;     // degrees clockwise from twelve o'clock
   const reach = d => 30 + 30 * pulses(d) - 14;                         // turn until the finger meets the stop
@@ -597,10 +624,11 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 </g>
 <circle cx="200" cy="200" r="98" fill="url(#dg-chrome)"/>
 <circle cx="200" cy="200" r="91" fill="url(#dg-card)"/>
-${CARD ? `<text x="200" y="207" text-anchor="middle" font-family="'American Typewriter', 'Courier New', monospace" font-size="${CARD.length > 12 ? 15 : 17}" letter-spacing="1.2" fill="#1a1510">${CARD}</text>` : ""}
+<text id="dg-card-text" x="200" y="207" text-anchor="middle" font-family="'American Typewriter', 'Courier New', monospace" font-size="15" letter-spacing="1.2" fill="#1a1510"></text>
 <g transform="rotate(${STOP} 200 200)"><path d="M193 8 h14 a4 4 0 0 1 4 4 v42 a11 11 0 0 1 -22 0 v-42 a4 4 0 0 1 4 -4z" fill="url(#dg-chrome)" stroke="rgba(0,0,0,.5)" stroke-width="1"/></g>
 </svg>`;
   const svg = ui.wrap.querySelector("svg"), wheel = $("dg-wheel");
+  ui.card = $("dg-card-text"); ui.msg = $("guess-msg");
   let rot = 0;
   const setRot = r => { rot = r; wheel.setAttribute("transform", `rotate(${r.toFixed(2)} 200 200)`); };
   const frame = cb => document.hidden ? setTimeout(() => cb(performance.now()), 16) : requestAnimationFrame(cb);
@@ -621,7 +649,7 @@ ${CARD ? `<text x="200" y="207" text-anchor="middle" font-family="'American Type
     glow(d, false);
     animating = false;
     if (counts) addDigit(d);            // the digit counts only once the dial is back where it started
-    if (queue.length && !locked && !busy && digits.length < LEN) autodial(queue.shift()); else queue = [];
+    if (queue.length && !busy && digits.length < LEN) autodial(queue.shift()); else queue = [];
   }
   async function autodial(d, from = 0) {  // a tap, a key press, or a drag let go early: the dial turns itself to the stop
     animating = true;
@@ -636,12 +664,12 @@ ${CARD ? `<text x="200" y="207" text-anchor="middle" font-family="'American Type
     if (digits.length >= LEN) return;
     digits.push(d);
     drawTubes();
-    say(digits.length === LEN ? "All ten digits dialed. Connect to try them." : "Dialed " + digits.join(" "), "");
+    say(digits.length === LEN ? "Ten digits dialed." : "Dialed " + digits.join(" "));
   }
   // a click, a tap, or Enter on a focused number plays the dial: it turns to the stop, springs back, and the
   // digit counts once the dial is at rest. Clicks made while it turns are queued, like keys.
   function press(d) {
-    if (locked || busy) return;
+    if (busy || won) return;
     wake();
     if (digits.length + queue.length + (animating ? 1 : 0) >= LEN) return;
     if (animating) queue.push(d); else autodial(d);
@@ -652,7 +680,7 @@ ${CARD ? `<text x="200" y="207" text-anchor="middle" font-family="'American Type
   });
 
   // ---------------- buttons and keys
-  function clearOne() { if (busy || locked || animating || !digits.length) return; digits.pop(); drawTubes(); say("", ""); }
+  function clearOne() { if (busy || animating || !digits.length || won) return; digits.pop(); drawTubes(); say(""); }
   ui.clear.addEventListener("click", clearOne);
   ui.call.addEventListener("click", connect);
   document.addEventListener("keydown", e => {
@@ -662,54 +690,77 @@ ${CARD ? `<text x="200" y="207" text-anchor="middle" font-family="'American Type
     else if (e.key === "Enter" && !e.target.closest("a")) { e.preventDefault(); connect(); }
   });
 
-  // ---------------- connect: record the try, then ask the server about each digit
+  // ---------------- connect: four digits are a PIN attempt, ten digits a try in the current game
   async function connect() {
-    if (busy || locked || animating || digits.length !== LEN) return;
-    const g = digits.join("");
-    busy = true; drawTubes();
-    say("Connecting…", "");
+    if (busy || animating) return;
+    if (digits.length === PIN_LEN) return start(digits.join(""));
+    if (digits.length === LEN && playing()) return guess(digits.join(""));
+  }
+  async function start(pin) {      // the rules accept only the right PIN; the game's number is then fixed on the server
+    busy = true; drawTubes(); say("Connecting…");
     try {
       const s = await session();
-      const n = await used(s);
-      usedN = n;
-      if (n >= MAX) { drawTries(); say("No tries left on this line.", "dead"); lock(); return; }
-      const write = { update: { name: DB + "/tries/" + s.uid, fields: { n: { integerValue: String(n + 1) }, g: { stringValue: g } } },
-        updateTransforms: [{ fieldPath: "t", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: n > 0 } };
-      const w = await fetch(FS + ":commit", { method: "POST", headers: authed(s, { "Content-Type": "application/json" }),
-        body: JSON.stringify({ writes: [write] }) });
-      if (!w.ok) {
-        usedN = await used(s).catch(() => n);
-        drawTries();
-        if (usedN >= MAX) { say("No tries left on this line.", "dead"); lock(); } else say("The line crackled and the try did not go through. Connect again.", "");
-        return;
-      }
-      usedN = n + 1;
-      const codes = await Promise.all(digits.map((d, i) => check(s, i, d)));
-      const ok = codes.map(c => c === 200 || c === 404);
-      rows.push({ g, ok });
-      hist.set({ uid: s.uid, rows });
-      const unsure = codes.some(c => c === 0) ? " (some digits could not be checked)" : "";
-      if (ok.every(Boolean)) { won = true; say("Connected. That's the number.", "win"); lock(); digits = g.split("").map(Number); }
-      else {
-        digits = [];
-        if (usedN >= MAX) { say("Not this one. That was your last try, and the line goes quiet." + unsure, "dead"); lock(); }
-        else say("Not this one." + unsure + " " + (MAX - usedN === 1 ? "One try left." : (MAX - usedN) + " tries left."), "miss");
-      }
+      const w = await commit(s, { update: { name: DB + "/games/" + s.uid, fields: { pin: { stringValue: pin }, n: { integerValue: "0" },
+        g: { stringValue: "" }, won: { booleanValue: false } } }, updateTransforms: [{ fieldPath: "t", setToServerValue: "REQUEST_TIME" }] });
+      digits = [];
+      if (!w.ok) { flash("bad"); say("Nothing on this line."); return; }
+      const gm = await readGame(s);
+      gameT = gm.t; usedN = gm.n; won = gm.won; rows = []; prize = "";
+      hist.set({ uid: s.uid, t: gameT, rows });
+      hidePrize(); flash("open");
+      say("The line is open. Dial a ten-digit number. " + MAX + " tries.");
       drawTries();
-    } catch (err) { say("The line is dead for a moment. Try again.", ""); }
+    } catch (err) { say("The line is dead for a moment. Try again."); }
     finally { busy = false; drawTubes(); }
   }
+  async function guess(g) {
+    busy = true; drawTubes(); say("Connecting…");
+    try {
+      const s = await session();
+      const gm = await readGame(s);
+      if (!gm || gm.t !== gameT) { if (gm) { gameT = gm.t; usedN = gm.n; won = gm.won; rows = []; } drawTries(); say("This game changed in another tab."); return; }
+      usedN = gm.n;
+      if (usedN >= MAX || gm.won) { won = gm.won; drawTries(); say("This game is over. Dial the PIN for a new number."); return; }
+      const w = await commit(s, { update: { name: DB + "/games/" + s.uid, fields: { n: { integerValue: String(usedN + 1) }, g: { stringValue: g } } },
+        updateMask: { fieldPaths: ["n", "g"] }, currentDocument: { exists: true } });
+      if (!w.ok) { say("The line crackled and the try did not go through. Connect again."); return; }
+      usedN += 1;
+      const codes = await Promise.all(g.split("").map((d, i) => probe("gdigits/" + i + "-" + d, s)));
+      const ok = codes.map(yes);
+      rows.push({ g, ok });
+      hist.set({ uid: s.uid, t: gameT, rows });
+      digits = [];
+      if (ok.every(Boolean)) await claim(s);
+      else say("Not this one. " + (usedN >= MAX ? "That was the last try. Dial the PIN for a new number." : (MAX - usedN) + " tries left."));
+      drawTries();
+    } catch (err) { say("The line is dead for a moment. Try again."); }
+    finally { busy = false; drawTubes(); }
+  }
+  async function claim(s) {        // the rules accept the win only if the latest try is the game's number
+    const w = await commit(s, { update: { name: DB + "/games/" + s.uid, fields: { won: { booleanValue: true } } },
+      updateMask: { fieldPaths: ["won"] }, currentDocument: { exists: true } });
+    if (!w.ok) { say("The line crackled. Connect again."); return; }
+    won = true;
+    await reveal(s);
+  }
+  async function reveal(s) {       // read the prize digit by digit: the server answers only for a won game
+    const codes = await Promise.all(Array.from({ length: 100 }, (_, k) => probe("prize/" + Math.floor(k / 10) + "-" + (k % 10), s)));
+    let p = "";
+    for (let i = 0; i < 10; i++) { const d = Array.from({ length: 10 }, (_, k) => k).find(k => yes(codes[i * 10 + k])); p += d === undefined ? "0" : d; }
+    prize = p;
+    showPrize();
+  }
 
-  // ---------------- returning visitors: restore their tries (no account is made until they connect)
+  // ---------------- returning visitors: restore their game (no account is made until they connect)
   drawSound(); drawTubes(); drawTries();
   if (auth.get()) session().then(async s => {
-    usedN = await used(s);
+    const gm = await readGame(s);
+    if (!gm) return;
+    gameT = gm.t; usedN = gm.n; won = gm.won;
     const h = hist.get();
-    rows = h && h.uid === s.uid ? h.rows.filter(r => r.g && r.g.length === LEN) : [];      // tries from the 4-digit game are not shown
-    won = rows.length > 0 && rows[rows.length - 1].ok.every(Boolean);
-    drawTries();
-    if (won) { digits = rows[rows.length - 1].g.split("").map(Number); say("Connected. You already found it.", "win"); lock(); }
-    else if (usedN >= MAX) { say("No tries left on this line.", "dead"); lock(); }
+    rows = h && h.uid === s.uid && h.t === gm.t ? h.rows : [];
+    drawTries(); drawTubes();
+    if (won) await reveal(s);
   }).catch(() => {});
 })();
 
