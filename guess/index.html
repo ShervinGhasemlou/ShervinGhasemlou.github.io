@@ -428,7 +428,13 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 .ex-icon:focus-visible,.ex-sound:focus-visible{outline:1px solid var(--red);outline-offset:4px}
 
 /* the rotary dial */
-.dial-wrap{width:min(88vw,62vh,440px);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.dial-box{--dw:min(88vw,62vh,440px);position:relative;width:var(--dw)}
+.dial-wrap{width:100%;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* clear and connect sit on the dial's centre card, like two bakelite knobs */
+.dial-box .controls{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);gap:calc(var(--dw) * .05);z-index:2}
+.dial-box .ex-icon{width:calc(var(--dw) * .13);height:calc(var(--dw) * .13);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 8px rgba(0,0,0,.55)}
+.dial-box .ex-icon svg{width:46%;height:46%}
+.dial-box .ex-icon:disabled{opacity:.45}
 .dial-wrap svg{display:block;width:100%;height:auto;filter:drop-shadow(0 22px 34px rgba(0,0,0,.75))}
 .dial-wrap .key{cursor:pointer;outline:none}
 .dial-wrap .key:focus-visible .hole{stroke:#d9a441;stroke-width:2.5}
@@ -469,6 +475,8 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 .ex-msg{margin:0;font-family:"American Typewriter","Courier New",Courier,monospace;font-size:clamp(15px,2vw,19px);letter-spacing:.08em;color:#c9ffd9;text-shadow:0 0 12px rgba(61,220,132,.45);text-align:center}
 .ex-msg a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .ex-msg a:hover{color:#fff}
+.ex-msg.warn{font-size:clamp(13px,1.8vw,16px);color:#ffc38a;text-shadow:0 0 12px rgba(255,120,30,.45)}
+.ex-msg.warn.low{color:#ff9a8a;text-shadow:0 0 12px rgba(255,60,40,.5)}
 
 </style>
 </head>
@@ -476,8 +484,11 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 <main id="main" class="exchange" aria-label="A rotary dial. Dial the PIN to open the line, then guess its ten-digit number in 10 tries; after each try, the digits you got right light green and the wrong ones red.">
 <div class="tubes pin" id="tubes" role="status" aria-label="Nothing dialed yet"><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span></div>
 <p class="ex-msg" id="guess-msg" hidden></p>
-<div class="controls"><button type="button" class="ex-icon" id="dial-clear" aria-label="Clear the last digit" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button><button type="button" class="ex-icon call" id="dial-call" aria-label="Connect" disabled><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M5.2 3.3c1.3-.9 3.1-.4 3.6 1.1l.9 2.6c.3.8 0 1.7-.7 2.1l-1.3.8c1.1 2.6 3 4.5 5.6 5.6l.8-1.3c.4-.7 1.3-1 2.1-.7l2.6.9c1.5.5 2 2.3 1.1 3.6l-.6.9c-1 1.4-2.9 2-4.6 1.4C10 18.6 5.4 14 3.7 9.3c-.6-1.7 0-3.6 1.4-4.6z"/></svg></button></div>
+<p class="ex-msg warn" id="tries-msg" hidden></p>
+<div class="dial-box">
 <div class="dial-wrap" id="dial"></div>
+<div class="controls"><button type="button" class="ex-icon" id="dial-clear" aria-label="Clear the last digit" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button><button type="button" class="ex-icon call" id="dial-call" aria-label="Connect" disabled><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M5.2 3.3c1.3-.9 3.1-.4 3.6 1.1l.9 2.6c.3.8 0 1.7-.7 2.1l-1.3.8c1.1 2.6 3 4.5 5.6 5.6l.8-1.3c.4-.7 1.3-1 2.1-.7l2.6.9c1.5.5 2 2.3 1.1 3.6l-.6.9c-1 1.4-2.9 2-4.6 1.4C10 18.6 5.4 14 3.7 9.3c-.6-1.7 0-3.6 1.4-4.6z"/></svg></button></div>
+</div>
 <p class="sr-only" id="guess-out" aria-live="polite"></p>
 <section class="attempts" aria-label="Attempts">
 <div id="tries-rows"></div>
@@ -497,7 +508,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
   const FS = "https://firestore.googleapis.com/v1/" + DB;
   const $ = id => document.getElementById(id);
   const ui = { wrap: $("dial"), tubes: [...document.querySelectorAll("#tubes .tube")], tubeBox: $("tubes"), clear: $("dial-clear"),
-    call: $("dial-call"), out: $("guess-out"), rows: $("tries-rows"), strips: [...document.querySelectorAll("#tries-left .strip")], left: $("tries-left"),
+    call: $("dial-call"), out: $("guess-out"), rows: $("tries-rows"), strips: [...document.querySelectorAll("#tries-left .strip")], left: $("tries-left"), triesMsg: $("tries-msg"),
     sound: $("dial-sound") };
   const store = (key, fallback) => ({
     get() { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v === null ? fallback : v; } catch (e) { return fallback; } },
@@ -571,6 +582,10 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     ui.left.hidden = mode() === "pin";
     String(left).padStart(ui.strips.length, "0").split("").forEach((d, i) => ui.strips[i].style.setProperty("--d", d));
     ui.left.setAttribute("aria-label", won ? "Connected" : left ? left + (left === 1 ? " try left" : " tries left") : "No tries left");
+    // the one warning in words, from the moment a game opens until it is won or lost
+    ui.triesMsg.hidden = !gameT || won;
+    ui.triesMsg.textContent = left > 1 ? `Only ${left} retries remain. Use each retry wisely.` : left === 1 ? "Only 1 retry remains. Use it wisely." : "No retries remain.";
+    ui.triesMsg.classList.toggle("low", left <= 2);
     ui.rows.innerHTML = rows.slice().reverse().map((r, k) => {
       const right = r.ok.filter(Boolean).length;
       return `<div class="try" role="img" aria-label="Try ${rows.length - k}: ${r.g.split("").join(" ")}, ${right} of ${LEN} right">` +
@@ -641,7 +656,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 </g>
 <circle cx="200" cy="200" r="98" fill="url(#dg-chrome)"/>
 <circle cx="200" cy="200" r="91" fill="url(#dg-card)"/>
-<text id="dg-card-text" x="200" y="207" text-anchor="middle" font-family="'American Typewriter', 'Courier New', monospace" font-size="13" letter-spacing=".6" fill="#1a1510"></text>
+<text id="dg-card-text" x="200" y="163" text-anchor="middle" font-family="'American Typewriter', 'Courier New', monospace" font-size="13" letter-spacing=".6" fill="#1a1510"></text>
 <g transform="rotate(${STOP} 200 200)"><path d="M193 8 h14 a4 4 0 0 1 4 4 v42 a11 11 0 0 1 -22 0 v-42 a4 4 0 0 1 4 -4z" fill="url(#dg-chrome)" stroke="rgba(0,0,0,.5)" stroke-width="1"/></g>
 </svg>`;
   const svg = ui.wrap.querySelector("svg"), wheel = $("dg-wheel");
