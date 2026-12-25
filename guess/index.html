@@ -651,11 +651,11 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
   const CHARS = "abcdefghijklmnopqrstuvwxyz0123456789_ABCDEFGHIJKLMNOPQRSTUVWXYZ .,'!?-";
   const KHAN3 = '<bdi class="nq" lang="fa" dir="rtl">\u062e\u0627\u0646 \u0633\u0648\u0645</bdi>';   // khan-e sevvom
   function showPrize() {           // after a win: where khan-e sevvom is (the words come from the server)
-    ui.card.textContent = "\u062e\u0627\u0646 \u0633\u0648\u0645";
-    ui.card.classList.add("nq");
-    ui.msg.innerHTML = esc(prize) + " That is the " + KHAN3 + ".";
+    ui.card.textContent = "";
+    ui.card.classList.remove("nq");
+    ui.msg.innerHTML = "Congrats! " + esc(prize) + " That is the " + KHAN3 + ".";
     ui.msg.hidden = false;
-    say(prize + " That is khan-e sevvom.");
+    say("Congrats! " + prize + " That is khan-e sevvom.");
     drawTubes(); drawTries();
   }
   function showCall(name) {        // after dialing the number found in khan-e sevvom: where to send "Hi"
