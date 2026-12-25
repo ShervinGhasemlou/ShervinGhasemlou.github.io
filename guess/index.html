@@ -506,6 +506,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 .pin-gate.shake{animation:pinshake .38s}
 @keyframes pinshake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 @media (prefers-reduced-motion:reduce){.pin-gate.shake{animation:none}}
+.ex-msg.miss{color:#ff9a8a;text-shadow:0 0 12px rgba(255,60,40,.5)}
 
 </style>
 </head>
@@ -653,6 +654,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
   function showPrize() {           // after a win: where khan-e sevvom is (the words come from the server)
     ui.card.textContent = "";
     ui.card.classList.remove("nq");
+    ui.msg.classList.remove("miss");
     ui.msg.innerHTML = "Congrats! " + esc(prize) + " That is the " + KHAN3 + ".";
     ui.msg.hidden = false;
     say("Congrats! " + prize + " That is khan-e sevvom.");
@@ -662,13 +664,14 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     name = name.replace(/[^a-z0-9_]/g, "");
     ui.card.textContent = "@" + name;
     ui.card.classList.remove("nq");
+    ui.msg.classList.remove("miss");
     ui.msg.innerHTML = `Send a message \u201cHi\u201d to the Grinch bot on Telegram: <a href="https://t.me/${name}" target="_blank" rel="noopener">t.me/${name}</a>`;
     ui.msg.hidden = false;
     say("Connected. Send a message, Hi, to the Grinch bot on Telegram, at t.me/" + name + ".");
     drawTubes(); drawTries();
   }
   const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  function hidePrize() { ui.card.textContent = ""; ui.card.classList.remove("nq"); ui.msg.hidden = true; ui.msg.textContent = ""; }
+  function hidePrize() { ui.card.textContent = ""; ui.card.classList.remove("nq"); ui.msg.hidden = true; ui.msg.classList.remove("miss"); ui.msg.textContent = ""; }
 
   // ---------------- sound: the clicks of the pulses as the dial springs back
   let ac = null;
@@ -849,8 +852,10 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
       const ok = codes.map(yes);
       rows.push({ g, ok });
       digits = ok.every(Boolean) ? g.split("").map(Number) : [];
+      ui.msg.classList.remove("miss"); ui.msg.hidden = true;
+      if (!ok.some(Boolean)) { ui.msg.textContent = "No number matches."; ui.msg.classList.add("miss"); ui.msg.hidden = false; }
       if (ok.every(Boolean)) await claim(s);
-      else say("Not this one. " + (usedN >= MAX ? "That was the last try. Enter the PIN for a new number." : (MAX - usedN) + " tries left."));
+      else say((ok.some(Boolean) ? "Not this one. " : "No number matches. ") + (usedN >= MAX ? "That was the last try. Enter the PIN for a new number." : (MAX - usedN) + " tries left."));
       drawTries();
     } catch (err) { say("The line is dead for a moment. Try again."); }
     finally { busy = false; drawTubes(); }
