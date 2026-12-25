@@ -486,12 +486,39 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 #dg-card-text.nq{font-family:"Khan Nastaliq",serif;font-size:30px;letter-spacing:0}
 .ex-msg{max-width:min(92vw,40em)}
 
+/* the PIN: a plain box first; the dial appears once the line is open */
+.board{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2.4vh,26px);width:100%}
+.board[hidden],.pin-gate[hidden],.dial-box[hidden]{display:none!important}
+.pin-gate{display:flex;flex-direction:column;align-items:center;gap:10px;margin:clamp(6px,2vh,22px) 0}
+.pin-row{display:flex;gap:10px;align-items:stretch}
+.pin-gate input{width:7.2em;box-sizing:border-box;padding:.5em .7em;border-radius:8px;border:1px solid #4a3f30;
+  background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.02)),#120d09;color:#ffc38a;caret-color:#ffc38a;
+  font:400 clamp(22px,4vw,28px)/1.1 var(--tube);letter-spacing:.42em;text-align:center;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.8),0 0 0 rgba(255,154,64,0);transition:border-color .2s,box-shadow .2s}
+.pin-gate input::placeholder{color:#6d6150;letter-spacing:.18em}
+.pin-gate input:focus{outline:none;border-color:#c9934f;box-shadow:inset 0 2px 10px rgba(0,0,0,.8),0 0 14px rgba(255,154,64,.22)}
+.pin-gate button{padding:0 1.1em;border-radius:8px;border:1px solid #6b5a3f;background:linear-gradient(180deg,#3a3125,#1d1813);color:#f0cf8a;
+  font:400 15px/1 "American Typewriter","Courier New",monospace;letter-spacing:.08em;cursor:pointer}
+.pin-gate button:hover{border-color:#c9934f}
+.pin-gate button:focus-visible{outline:2px solid #c9934f;outline-offset:2px}
+.pin-gate :disabled{opacity:.55;cursor:wait}
+.pin-msg{margin:0;font:400 14px/1.3 "American Typewriter","Courier New",monospace;color:#e0705a;letter-spacing:.04em}
+.pin-gate.shake{animation:pinshake .38s}
+@keyframes pinshake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.pin-gate.shake{animation:none}}
+
 </style>
 </head>
 <body class="t-swiss t-guess">
-<main id="main" class="exchange" aria-label="A rotary dial. Dial the PIN to open the line, then guess its ten-digit number in 10 tries; after each try, the digits you got right light green and the wrong ones red.">
+<main id="main" class="exchange" aria-label="A rotary dial. Enter the PIN to open the line, then dial and guess its ten-digit number in 10 tries; after each try, the digits you got right light green and the wrong ones red.">
 <header class="khan"><h1 lang="fa" dir="rtl">خان دوم</h1><p class="khan-sub">10 tries are sufficient.</p></header>
-<div class="tubes pin" id="tubes" role="status" aria-label="Nothing dialed yet"><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span></div>
+<form class="pin-gate" id="pin-gate" autocomplete="off" novalidate>
+<label class="sr-only" for="pin-input">PIN</label>
+<div class="pin-row"><input id="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="PIN" autocomplete="off" spellcheck="false" aria-describedby="pin-msg"><button type="submit" id="pin-go">Enter</button></div>
+<p class="pin-msg" id="pin-msg" role="alert" hidden></p>
+</form>
+<div class="board" id="board" hidden>
+<div class="tubes" id="tubes" role="status" aria-label="Nothing dialed yet"><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span><span class="grp"><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span><span class="tube">0</span></span></div>
 <p class="ex-msg" id="guess-msg" hidden></p>
 <p class="ex-msg warn" id="tries-msg" hidden></p>
 <div class="dial-box">
@@ -503,6 +530,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
 <div id="tries-rows"></div>
 <div class="meter" id="tries-left" role="img" aria-label="10 tries left" hidden><span class="cell"><span class="strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span><span class="cell"><span class="strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span></div>
 </section>
+</div>
 <button type="button" class="ex-sound" id="dial-sound" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="wave" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 7a7 7 0 0 1 0 10"/><path class="mute" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
 </main>
 <script>
@@ -518,7 +546,8 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
   const $ = id => document.getElementById(id);
   const ui = { wrap: $("dial"), tubes: [...document.querySelectorAll("#tubes .tube")], tubeBox: $("tubes"), clear: $("dial-clear"),
     call: $("dial-call"), out: $("guess-out"), rows: $("tries-rows"), strips: [...document.querySelectorAll("#tries-left .strip")], left: $("tries-left"), triesMsg: $("tries-msg"),
-    sound: $("dial-sound") };
+    sound: $("dial-sound"), gate: $("pin-gate"), pin: $("pin-input"), pinGo: $("pin-go"), pinMsg: $("pin-msg"), board: $("board"),
+    dialBox: document.querySelector(".dial-box") };
   const store = (key, fallback) => ({
     get() { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v === null ? fallback : v; } catch (e) { return fallback; } },
     set(v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* private mode */ } },
@@ -570,7 +599,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
   // four tubes for the PIN; ten, grouped like a phone number, once the line is open (and for the prize after a win)
   const mode = () => playing() || won || called ? "number" : "pin";
   const capacity = () => LEN;      // at the PIN a long number may be dialed too: ten digits are a call, not a PIN
-  const tubeMode = () => mode() === "pin" && digits.length + queue.length + (animating ? 1 : 0) <= PIN_LEN ? "pin" : "number";
+  const tubeMode = () => "number";   // the PIN has its own box; the tubes only ever take a phone number
   let shownMode = "";
   function drawTubes() {
     const m = tubeMode();
@@ -584,7 +613,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     }
     ui.tubes.forEach((t, i) => { t.textContent = i < digits.length ? String(digits[i]) : "0"; t.classList.toggle("lit", i < digits.length); });
     ui.tubeBox.setAttribute("aria-label", digits.length ? "Dialed " + digits.join(" ") : "Nothing dialed yet");
-    ui.call.disabled = busy || animating || won || called || !((digits.length === PIN_LEN && mode() === "pin") || digits.length === LEN);
+    ui.call.disabled = busy || animating || won || called || mode() === "pin" || digits.length !== LEN;
     ui.clear.disabled = busy || animating || !digits.length || won || called;
   }
   function drawTries() {         // no words: the tries left on a counter and every try of this game as lamps, newest first
@@ -602,6 +631,15 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
         r.g.split("").map((d, j) => `<span class="lamp ${r.ok[j] ? "ok" : "no"}">${d}</span>` + (GROUP_END.has(j) ? '<span class="gap"></span>' : "")).join("") + "</div>";
     }).join("");
     ui.tubeBox.classList.toggle("won", won || called);
+    drawGate();
+  }
+  // the PIN box until a game is open; then the dial. After a lost game the box comes back above the last tries.
+  function drawGate() {
+    const atPin = mode() === "pin";
+    ui.gate.hidden = !atPin;
+    ui.board.hidden = !gameT && !won && !called;
+    ui.dialBox.hidden = atPin;
+    ui.pin.disabled = ui.pinGo.disabled = busy;
   }
   function flash(kind) {           // the tubes answer without words: red for a dead line, a warm sweep when it opens
     ui.tubeBox.classList.remove("bad", "open");
@@ -723,7 +761,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
   // a click, a tap, or Enter on a focused number plays the dial: it turns to the stop, springs back, and the
   // digit counts once the dial is at rest. Clicks made while it turns are queued, like keys.
   function press(d) {
-    if (busy || won || called) return;
+    if (busy || won || called || mode() === "pin") return;
     wake();
     if (digits.length + queue.length + (animating ? 1 : 0) >= capacity()) return;
     if (animating) queue.push(d); else autodial(d);
@@ -739,6 +777,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
   ui.call.addEventListener("click", connect);
   document.addEventListener("keydown", e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target && e.target.closest && e.target.closest("form, input, button")) return;   // the PIN box and buttons keep their own keys
     if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(+e.key); }
     else if (e.key === "Backspace") { e.preventDefault(); clearOne(); }
     else if (e.key === "Enter" && !(e.target && e.target.closest && e.target.closest("a"))) { e.preventDefault(); connect(); }
@@ -747,7 +786,6 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
   // ---------------- connect: four digits are a PIN attempt, ten digits a try in the current game
   async function connect() {
     if (busy || animating) return;
-    if (digits.length === PIN_LEN && mode() === "pin") return start(digits.join(""));
     if (digits.length === LEN) {
       const n = digits.join("");
       if (await dialNumber(n)) return;           // the number from khan-e sevvom, at any time
@@ -768,21 +806,33 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
     finally { busy = false; drawTubes(); }
   }
   async function start(pin) {      // the rules accept only the right PIN; the game's number is then fixed on the server
-    busy = true; drawTubes(); say("Connecting…");
+    busy = true; drawGate(); ui.pinMsg.hidden = true; say("Connecting\u2026");
     try {
       const s = await session();
       const w = await commit(s, { update: { name: DB + "/games/" + s.uid, fields: { pin: { stringValue: pin }, n: { integerValue: "0" },
         g: { stringValue: "" }, won: { booleanValue: false } } }, updateTransforms: [{ fieldPath: "t", setToServerValue: "REQUEST_TIME" }] });
-      digits = [];
-      if (!w.ok) { flash("bad"); say("Nothing on this line."); return; }
+      ui.pin.value = "";
+      if (!w.ok) { pinSays("Wrong PIN."); return; }
       const gm = await readGame(s);
-      gameT = gm.t; usedN = gm.n; won = gm.won; rows = []; prize = "";
-      hidePrize(); flash("open");
+      gameT = gm.t; usedN = gm.n; won = gm.won; rows = []; prize = ""; digits = [];
+      hidePrize(); drawTries(); drawTubes(); flash("open");
       say("The line is open. Dial a ten-digit number. " + MAX + " tries.");
-      drawTries();
-    } catch (err) { say("The line is dead for a moment. Try again."); }
-    finally { busy = false; drawTubes(); }
+    } catch (err) { pinSays("The line is dead for a moment. Try again."); }
+    finally { busy = false; drawGate(); drawTubes(); if (!ui.gate.hidden) ui.pin.focus(); }
   }
+  function pinSays(t) {
+    ui.pinMsg.textContent = t; ui.pinMsg.hidden = false; say(t);
+    ui.gate.classList.remove("shake"); void ui.gate.offsetWidth; ui.gate.classList.add("shake");
+  }
+  ui.pin.addEventListener("input", () => { ui.pin.value = ui.pin.value.replace(/[^0-9]/g, "").slice(0, PIN_LEN); ui.pinMsg.hidden = true; });
+  ui.gate.addEventListener("submit", e => {
+    e.preventDefault();
+    if (busy) return;
+    wake();
+    const pin = ui.pin.value.replace(/[^0-9]/g, "");
+    if (pin.length !== PIN_LEN) return pinSays("The PIN has " + PIN_LEN + " digits.");
+    start(pin);
+  });
   async function guess(g) {
     busy = true; drawTubes(); say("Connecting…");
     try {
@@ -790,7 +840,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
       const gm = await readGame(s);
       if (!gm || gm.t !== gameT) { if (gm) { gameT = gm.t; usedN = gm.n; won = gm.won; rows = []; } drawTries(); say("This game changed in another tab."); return; }
       usedN = gm.n;
-      if (usedN >= MAX || gm.won) { won = gm.won; drawTries(); say("This game is over. Dial the PIN for a new number."); return; }
+      if (usedN >= MAX || gm.won) { won = gm.won; drawTries(); say("This game is over. Enter the PIN for a new number."); return; }
       const w = await commit(s, { update: { name: DB + "/games/" + s.uid, fields: { n: { integerValue: String(usedN + 1) }, g: { stringValue: g } } },
         updateMask: { fieldPaths: ["n", "g"] }, currentDocument: { exists: true } });
       if (!w.ok) { say("The line crackled and the try did not go through. Connect again."); return; }
@@ -800,7 +850,7 @@ body.t-guess::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:
       rows.push({ g, ok });
       digits = ok.every(Boolean) ? g.split("").map(Number) : [];
       if (ok.every(Boolean)) await claim(s);
-      else say("Not this one. " + (usedN >= MAX ? "That was the last try. Dial the PIN for a new number." : (MAX - usedN) + " tries left."));
+      else say("Not this one. " + (usedN >= MAX ? "That was the last try. Enter the PIN for a new number." : (MAX - usedN) + " tries left."));
       drawTries();
     } catch (err) { say("The line is dead for a moment. Try again."); }
     finally { busy = false; drawTubes(); }
